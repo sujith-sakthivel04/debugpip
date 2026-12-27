@@ -4,7 +4,9 @@ import { burst, feed, lean, mind, rubOut, scrolled, shine, slab, stamp, wipe } f
 import { FRONT } from "./front.js";
 import { place, street, streetHtml } from "./street.js";
 import { toy, toyHtml } from "./toy.js";
-import { COLORS, copy, makeDesk, tabs, unpack } from "./desk.js";
+import { COLORS, copy, makeDesk, unpack } from "./desk.js";
+import { hang } from "./hang.js";
+import { makeRooms, rail, toolTop } from "./rooms.js";
 import { tour } from "./tour.js";
 
 const PYODIDE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/";
@@ -12,7 +14,7 @@ const FILES = ["__init__.py", "interpreter.py", "cases.py", "game.py"];
 const MYSTERY_PROGRAMS = 6, DOUBLE_PROGRAMS = 9;
 const app = document.getElementById("app");
 
-let py, failed = false, desk;
+let py, failed = false, desk, rooms, line;
 const data = FRONT.content;
 const load = (key, start) => { try { return { ...start, ...JSON.parse(localStorage.getItem(key) || "{}") }; } catch { return start; } };
 const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } };
@@ -146,9 +148,9 @@ function home() {
   const note = `${count ? `${count} of ${total} solved.` : "Walk with Pip, and open any that you like."}${suggested.length ? ` Your check suggests starting with ${esc(data.cases[suggested[0]].title)}.` : ""}`;
   draw(`${toyHtml(next)}
     <section class="split-story" id="story"><div class="pinned"><div class="page"><h2></h2><div class="story-code" aria-hidden="true"></div>
-      <div class="minds"><div class="pips"><h3>In Pip's head</h3><div></div></div><div class="pythons"><h3>In real Python</h3><div></div></div></div></div><div class="actor pip-actor" aria-hidden="true">${body("sure")}</div><div class="actor snake-actor" aria-hidden="true">${snake}</div></div></section>
+      <div class="minds"><div class="pips"><h3>In Pip's head</h3><div></div></div><div class="pythons"><h3>In real Python</h3><div></div></div></div></div><a class="button story-try" href="#lab">Try your own code in both heads</a><div class="actor pip-actor" aria-hidden="true">${body("sure")}</div><div class="actor snake-actor" aria-hidden="true">${snake}</div></div></section>
     ${streetHtml(data.cases, saved.solved, starsFor, note)}
-    <footer class="page"><p>No account, no AI model, nothing sent anywhere. After the first visit it works without internet.</p><a href="#tour">Watch a case solve itself</a></footer>`);
+`);
   toy($(".toy"), { sound });
   street($("#street"));
   story();
@@ -202,9 +204,13 @@ const lasting = () => {
 function check(when) {
   const items = data.check[when];
   world("pink");
-  draw(`${band({ pre: "Before you start", post: "After the cases", later: "Did it last?" }[when], "Type exactly what each program prints. Don't run them anywhere; a wrong answer is useful here.")}
-    <form class="page"><div class="questions">${items.map((q, i) => `<div><pre class="code">${esc(q)}</pre><label for="q${i}">This prints</label><textarea id="q${i}" rows="3" spellcheck="false" autocapitalize="off"></textarea><label class="sure"><input type="checkbox" id="s${i}"><span>I'm sure about this one</span></label></div>`).join("")}</div>
+  draw(`${band({ pre: "Before you start", post: "After the cases", later: "Did it last?" }[when], "Write exactly what each program prints. Don't run them anywhere; a wrong answer is useful here.")}
+    <form class="page exam"><div class="questions">${items.map((q, i) => `<div><pre class="code">${esc(q)}</pre><label for="q${i}">This prints</label><textarea id="q${i}" rows="3" spellcheck="false" autocapitalize="off"></textarea><label class="sure"><input type="checkbox" id="s${i}"><span>I'm sure</span></label></div>`).join("")}</div>
+    <div class="watching" aria-hidden="true">${body("open")}<p class="says">Ten questions. I got all of these right.</p></div>
     <p class="no" role="alert"></p><button class="primary">Finish check</button></form>`);
+  const COUNTS = ["Ten questions. I got all of these right.", "One down.", "Two. Still easy.", "Three. I'd have been faster.", "Four.", "Halfway. I'm hungry.", "Six.", "Seven. Lucky number.", "Eight.", "Nine. Nearly.", "That's ten. Hand it in."];
+  $("form").oninput = () => { $(".watching .says").textContent = COUNTS[items.filter((_, i) => $(`#q${i}`).value.trim()).length]; };
+  app.querySelectorAll(".sure input").forEach((x) => { x.onchange = () => sound(x.checked ? "proven" : "tap"); });
   $("form").onsubmit = (e) => {
     e.preventDefault();
     const answers = items.map((_, i) => $(`#q${i}`).value);
@@ -214,7 +220,7 @@ function check(when) {
     if (when === "post") saved.postAt = Date.now();
     if (when === "later") saved.laterDays = daysSince(saved.postAt);
     save();
-    location.hash = when === "pre" ? "#ready" : "#notebook";
+    location.hash = when === "pre" ? "#ready" : "#results";
   };
 }
 
@@ -456,19 +462,15 @@ function playCase(n, made = null, show = false) {
 }
 
 // ---- mystery mode ----------------------------------------------------
+const today = () => { const now = new Date(); return 1000 + ((now.getFullYear() * 372 + now.getMonth() * 31 + now.getDate()) * 37) % 9000; };
 function mysteries() {
-  const now = new Date();
-  const today = 1000 + ((now.getFullYear() * 372 + now.getMonth() * 31 + now.getDate()) * 37) % 9000;
   const played = Object.entries(saved.mystery).filter(([k]) => k[0] === "m").map(([, v]) => v), won = played.filter((m) => m.won);
-  const done = saved.mystery[`m${today}`];
+  const done = saved.mystery[`m${today()}`];
   world("night");
   draw(`${attic}${band("Who's there?", `Mystery Pip, with no story and no hints. This one has one of ${data.beliefs.length} wrong beliefs, and you have ${MYSTERY_PROGRAMS} programs to prove which.`,
-    `<div class="row"><a class="button primary" href="#mystery-${today}">${done ? "Replay today's mystery" : "Play today's mystery"}</a><a class="button" href="#mystery-${1000 + Math.floor(Math.random() * 9000)}">Play a random one</a></div><p class="hand" id="spotted" role="status">Someone's hiding in here. Move your torch.</p>`)}
-    <div class="page mystery"><div class="stack">${played.length ? `<h2>${won.length} of ${played.length} caught</h2>${won.length ? `<p>Your best is ${plural(Math.min(...won.map((m) => m.programs)), "program")}.</p>` : ""}` : "<h2>Same number, same Pip</h2>"}
-      <p>Everyone gets the same mystery each day. To challenge a friend, finish one and send them its link.</p>
-      <p class="soft">Tip: one program can test several beliefs at once. Watch how many ideas are left in Pip's head after each one.</p></div>
-      <div class="stack trouble"><h2 class="big">Double trouble</h2><p class="lead">Two wrong beliefs in the same head. That's 55 combinations, and you have ${DOUBLE_PROGRAMS} programs. Solve a few cases first.</p>
-      <a class="button primary" href="#double-${1000 + Math.floor(Math.random() * 9000)}">Take on two at once</a></div></div>`);
+    `<div class="row"><a class="button primary" href="#mystery-${today()}">${done ? "Replay today's mystery" : "Play today's mystery"}</a><a class="button" href="#mystery-${1000 + Math.floor(Math.random() * 9000)}">Play a random one</a></div>${played.length ? `<p class="so-far"><strong>${won.length} of ${played.length}</strong> mysteries solved.${won.length ? ` Your best took ${plural(Math.min(...won.map((m) => m.programs)), "program")}.` : ""}</p>` : ""}<p class="hand" id="spotted" role="status">Someone's hiding in here. Move your torch.</p>`)}
+    ${rooms.lineupHtml()}${rooms.lockHtml(1000 + Math.floor(Math.random() * 9000))}${rooms.twiceHtml(DOUBLE_PROGRAMS)}`);
+  rooms.lineup(); rooms.lock(); rooms.twice();
   shine($(".attic"), (times) => { $("#spotted").textContent = times === 1 ? "You found Pip. Pip hates the light." : `You've found Pip ${times} times.`; sound("ask"); });
 }
 
@@ -476,7 +478,7 @@ function mysteries() {
 const SAMPLES = [["A shared list", "a = [1, 2]\nb = a\nb.append(3)\nprint(a)", "[1, 2]"], ["A division", "total = 7\nprint(total / 2)", "3"], ["A condition", 'day = "mon"\nif day == "sat" or "sun":\n    print("rest")\nelse:\n    print("work")', "work"]];
 function finder() {
   world("lime");
-  draw(`${band("Every wrong answer has a reason.", "Give the mistake finder a program and what the student said it prints. It tells you which belief would lead them there.", tabs("finder"))}
+  draw(`${toolTop("finder", band("Every wrong answer has a reason.", "Give the mistake finder a program and what the student said it prints. It tells you which belief would lead them there.", rail("finder")))}
     <div class="page bench"><form id="find" class="stack">
       <div class="chips" role="group" aria-label="Load an example">${SAMPLES.map(([t], i) => `<button type="button" data-sample="${i}">${t}</button>`).join("")}</div>
       <div><label for="fc">The program</label><textarea id="fc" class="editor" rows="8" spellcheck="false" autocapitalize="off"></textarea></div>
@@ -501,25 +503,27 @@ function finder() {
 }
 
 // ---- notebook: stickers, rules and results ---------------------------
-function notebook() {
+function notebook(first = 0) {
   const { pre, post, later, solved } = saved, total = data.cases.length, count = Object.keys(solved).length;
-  const cell = (r) => (!r ? "Not taken" : r.correct ? '<span class="ok">Right</span>' : `<span class="no">${r.matches ? "Same mistake as Pip" : "Wrong"}${r.sure ? ", and sure" : ""}</span>`);
   const unsure = [pre, post, later].map((r) => (r ? r.filter((x) => x.sure && !x.correct).length : null)), rated = [pre, post, later].some((r) => r?.some((x) => x.sure));
   const title = pre && post ? `${right(pre)} of ${pre.length} before, ${right(post)} of ${post.length} after${later ? `, ${right(later)} of ${later.length} later` : ""}` : "Your notebook";
+  // One case, told in a sentence or two.
+  const said = (r, when) => (!r ? "" : ` ${when} you got it ${r.correct ? "right" : `wrong${r.matches ? ", exactly as Pip would" : ""}${r.sure ? ", and you were sure" : ""}`}.`);
+  const line = (c, i) => `<li><a href="#case-${i}">${esc(c.title)}</a><span>${said(pre?.[i], "Before,")}${said(post?.[i], "After,")}${said(later?.[i], saved.laterDays ? `${plural(saved.laterDays, "day")} later,` : "Later,")}${solved[i] ? ` You closed it with ${plural(solved[i].programs, "program")} and predicted ${solved[i].transfer} of 2 new ones.` : " Not closed yet."}</span></li>`;
+  const checks = !pre && !count ? '<a class="button primary" href="#check-pre">Take the short check</a>' : pre && !post ? '<a class="button primary" href="#check-post">Take the after check</a>' : "";
   world("pink");
-  draw(`${band(title, count ? `${count} of ${total} cases closed.` : "Solve a case to earn its sticker and write its rule here.",
-    `<ol class="stickers">${data.cases.map((c, i) => `<li><a href="#case-${i}">${sticker(i, solved[i])}<span>${esc(c.title)}</span></a></li>`).join("")}</ol>`)}
-    <div class="page">${count ? `<section><h2>Rules you taught Pip</h2><div class="rules">${data.cases.map((c, i) => {
-      if (!solved[i]) return "";
-      const b = belief(ask("belief_of", i));
-      return `<article><p class="struck">${esc(b.text)}</p><p class="hand">${esc(b.rule)}</p><pre class="fix">${esc(b.fix)}</pre>${solved[i].reason ? `<p class="soft">You said: ${esc(solved[i].reason)}</p>` : ""}</article>`;
-    }).join("")}</div></section>` : ""}
-    ${lasting()}<section><h2>Results</h2>${pre && post ? "" : `<p>${pre ? "Take the after check when you've solved some cases." : "Take the check before you play and again afterwards to see what changed."}</p>`}
-    ${rated ? `<p class="sure-line">Sure, but wrong: <strong>${unsure[0] ?? "not taken"}</strong> before${post ? `, <strong>${unsure[1]}</strong> after` : ""}${later ? `, <strong>${unsure[2]}</strong> later` : ""}. Being sure and wrong points to a real misconception, not a slip.</p>` : ""}
-    <div class="scroll"><table><thead><tr><th scope="col">Case</th><th scope="col">Before</th><th scope="col">After</th>${later ? `<th scope="col">${saved.laterDays ? `${plural(saved.laterDays, "day")} later` : "Later"}</th>` : ""}<th scope="col">Programs used</th><th scope="col">New programs predicted</th></tr></thead>
-    <tbody>${data.cases.map((c, i) => `<tr><th scope="row">${esc(c.title)}</th><td>${cell(pre?.[i])}</td><td>${cell(post?.[i])}</td>${later ? `<td>${cell(later[i])}</td>` : ""}<td>${solved[i]?.programs ?? "Not solved"}</td><td>${solved[i] ? `${solved[i].transfer} of 2` : "Not solved"}</td></tr>`).join("")}</tbody></table></div>
-    <div class="row">${!pre && !count ? '<a class="button primary" href="#check-pre">Take the short check</a>' : pre && !post ? '<a class="button primary" href="#check-post">Take the after check</a>' : ""}<button id="csv">Download as CSV</button><button class="quiet" id="reset">Clear my results</button></div>
-    <p class="soft">Results stay in this browser. Nothing is sent anywhere.</p></section></div>`);
+  draw(`${band(title, count ? `${count} of ${total} cases closed.` : "Solve a case to earn its sticker and write its rule here.")}
+    <div class="page">${rooms.padHtml([
+      ["Stickers", `<ol class="stickers">${data.cases.map((c, i) => `<li><a href="#case-${i}">${sticker(i, solved[i])}<span>${esc(c.title)}</span></a></li>`).join("")}</ol>`],
+      ["Rules", count ? `<h2>Rules you taught Pip</h2><div class="rules">${data.cases.map((c, i) => {
+        if (!solved[i]) return "";
+        const b = belief(ask("belief_of", i));
+        return `<article><p class="struck">${esc(b.text)}</p><p class="hand">${esc(b.rule)}</p><pre class="fix">${esc(b.fix)}</pre>${solved[i].reason ? `<p class="soft">You said: ${esc(solved[i].reason)}</p>` : ""}<a href="#lab-${b.id}">Run it in both heads</a></article>`;
+      }).join("")}</div>` : `${pip("sure", "Nothing to write down. I already know everything.")}<p class="lead">Every rule you teach Pip gets written here, in your own words.</p><a class="button primary" href="#case-0">Teach Pip the first one</a>`],
+      ["Your head", `<h2>What was in your head</h2>${rooms.headsHtml()}${rated ? `<p class="sure-line">Sure, but wrong: <strong>${unsure[0] ?? "not taken"}</strong> before${post ? `, <strong>${unsure[1]}</strong> after` : ""}${later ? `, <strong>${unsure[2]}</strong> later` : ""}. Being sure and wrong points to a real misconception, not a slip.</p>` : ""}<div class="row">${checks}</div>${lasting()}`],
+      ["Report", `<h2>The whole story</h2><ol class="report">${data.cases.map(line).join("")}</ol><div class="row"><button id="csv">Download as CSV</button><button class="quiet" id="reset">Clear my results</button></div><p class="soft">Results stay in this browser. Nothing is sent anywhere.</p>`],
+    ])}</div>`);
+  rooms.pad(first, [null, null, rooms.heads]);
   $("#csv").onclick = () => {
     const mark = (r) => (!r ? "" : r.correct ? "right" : r.matches ? `misconception:${r.matches}` : "wrong");
     const rows = [["case", "before", "after", "programs", "accusations", "hints", "transfer_correct", "before_sure", "after_sure", "later", "later_sure", "days_later"],
@@ -530,7 +534,7 @@ function notebook() {
   let sure = false;
   $("#reset").onclick = (e) => {
     if (!sure) { sure = true; e.target.textContent = "Clear everything? Press again"; return; }
-    saved = blank(); save(); notebook();
+    saved = blank(); save(); notebook(3);
   };
 }
 
@@ -551,7 +555,7 @@ function waiting() {
 
 function route() {
   document.querySelector(".top").removeAttribute("style");
-  if (!py && !["", "home"].includes(h0())) { waiting(); return; }
+  if (!py && !["", "home"].includes(h0())) { waiting(); finishPage(h0()); return; }
   const h = location.hash.slice(1);
   if (/^case-\d+$/.test(h)) playCase(Number(h.slice(5)));
   else if (/^mystery-\d{4}$/.test(h)) playCase(`m${h.slice(8)}`);
@@ -561,13 +565,36 @@ function route() {
     const made = unpack(h.slice(5), data.beliefs.length);
     if (made) playCase(`c${made.b}`, made); else { world("night"); draw(`<div class="page intro stack">${pip("puzzled", "I can't read this one.")}<h1>That link is broken.</h1><p class="lead">Part of it may have been cut off. Ask for it again, or make your own case.</p><a class="button primary" href="#make">Make a case</a></div>`); }
   }
-  else ({ xray: desk.xray, scan: desk.scan, make: desk.make, "check-pre": () => check("pre"), "check-post": () => check("post"), "check-later": () => (saved.post ? check("later") : (location.hash = "#notebook")), ready, finder, notebook, results: notebook, mystery: mysteries }[h] || home)();
-  const section = /^(mystery|double)/.test(h) ? "#mystery" : ["finder", "xray", "scan", "make"].includes(h) ? "#xray" : ["notebook", "results"].includes(h) ? "#notebook" : "#home";
+  else if (h === "lab" || h.startsWith("lab-")) rooms.lab(h.slice(4));
+  else ({ teachers: rooms.teachers, quiz: desk.quiz, xray: desk.xray, scan: desk.scan, make: desk.make, "check-pre": () => check("pre"), "check-post": () => check("post"), "check-later": () => (saved.post ? check("later") : (location.hash = "#notebook")), ready, finder, notebook: () => notebook(), results: () => notebook(2), mystery: mysteries }[h] || home)();
+  const section = /^(mystery|double)/.test(h) ? "#mystery" : ["teachers", "finder", "xray", "quiz", "scan", "make"].includes(h) ? "#teachers" : ["notebook", "results"].includes(h) ? "#notebook" : "#home";
   document.querySelectorAll(".top nav a").forEach((a) => (a.getAttribute("href") === section ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  finishPage(h);
   window.scrollTo(0, 0);
 }
 
+// The floor sits under every page except the ones where you're busy working.
+const foot = document.getElementById("floor");
+function finishPage(h) {
+  const busy = /^(case|made|check|ready|tour|mystery-|double-)/.test(h) && !!py || (!py && !["", "home"].includes(h));
+  foot.hidden = busy;
+  foot.classList.remove("up");
+  if (!busy) rooms.floor(foot, line.show);
+}
+
+// Everything the site can do, for the blind.
+function features() {
+  const { pre, post, solved } = saved, count = Object.keys(solved).length, next = data.cases.findIndex((_, i) => !solved[i]);
+  const check = !pre ? ["#check-pre", "Take the short check", "Ten questions, before you start"] : !post ? ["#check-post", "Take the after check", "See what changed"] : ["#check-later", "Did it last?", "Ten new questions, a week on"];
+  const random = 1000 + Math.floor(Math.random() * 9000);
+  return [["Play", [next >= 0 ? [`#case-${next}`, count ? "Open the next case" : "Open the first case", data.cases[next].title] : ["#home", "Pip's street", "All ten cases solved"], ["#tour", "Watch a case solve itself", "One minute, no hands"], [`#mystery-${today()}`, "Today's mystery", "The same Pip for everyone"], [`#double-${random}`, "Two beliefs at once", "55 combinations, 9 programs"], ["#lab", "Run code in two heads", "Pip's and Python's, side by side"]]],
+    ["Teach", [["#finder", "Find a student's mistake", "From one wrong answer"], ["#xray", "X-ray a question", "What could still slip through?"], ["#scan", "Scan a class", "Everyone's answers at once"], ["#quiz", "Print a quiz", "With a key that says why"], ["#make", "Make your own case", "It travels in a link"]]],
+    ["Keep track", [check, ["#notebook", "Stickers and rules", count ? `${count} of ${data.cases.length} earned` : "Earn one per case"], ["#results", "What's in your head", "Before, after and later"], ["#mystery", "The suspect line-up", "Who have you caught?"]]]];
+}
+
 desk = makeDesk({ ask, esc, $, app, draw, band, world, data, editor, plural, sound });
+rooms = makeRooms({ ask, esc, $, app, draw, band, world, data, editor, plural, sound, colorOf, belief, walker, saved: () => saved, classroom: desk.classroom });
+line = hang(document.querySelector(".top"), { features, sound });
 watchPointer();
 window.addEventListener("hashchange", () => wipe(() => { route(); app.focus({ preventScroll: true }); }));
 route();

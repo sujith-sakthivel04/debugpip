@@ -17,11 +17,13 @@ Short on time? Open `#tour` and a case plays itself in about a minute.
 
 ## Also in the app
 
+- **Pull Pip:** the small Pip hanging at the top right brings down a blind with every feature on it.
+- **Two heads:** drop any of the ten beliefs into Pip's head, write any program, and run it in Pip's head and in real Python side by side.
 - **Real Python** is a snake that leans in with its answer when you check one of Pip's.
-- **Mystery Pip:** a hidden belief, six programs, no hints. The daily mystery is the same for everyone, and each mystery has a link you can send to a friend.
+- **Mystery Pip:** a hidden belief, six programs, no hints. The daily mystery is the same for everyone, and each has a four-digit number. Dial a friend's number on the lock to get the same Pip. A line-up shows which of the ten beliefs you've caught so far.
 - **Double trouble:** two wrong beliefs at once. That's 55 combinations and nine programs.
 - **Experiment review:** how many ideas each of your programs ruled out, and which one did the most work.
-- **Notebook:** stickers for closed cases, the rules you taught Pip, and your before, after and later results (with a CSV download and a calendar reminder for the later check).
+- **Notebook:** a pad with four pages: stickers for closed cases, the rules you taught Pip, your before, after and later results drawn as heads with the wrong ideas still inside, and a written report with a CSV download. It can also save a calendar reminder for the later check.
 - **Rubbing out:** Pip is an eraser. On the front page, grab one of ten wrong ideas and scrub it on Pip to see what is really true. In a case, rub the old belief off to uncover the real rule. A button does the same if you can't drag.
 - **Pip's street:** scroll to walk past all ten cases, from morning to night, or jump to one by number.
 - The window in Pip's head shows one ball for every belief that still fits your evidence.
@@ -30,7 +32,7 @@ Short on time? Open `#tour` and a case plays itself in about a minute.
 ## For teachers
 
 - **Find a mistake:** paste a program and a student's wrong answer to see which belief explains it, with a line-by-line walk to where it goes wrong.
-- **X-ray a question:** paste a quiz question to see which wrong beliefs would still get it right. Add a question for each gap, then print it as a quiz or copy it as multiple choice. A ready-made ten-question quiz catches all ten beliefs. Every wrong option is what a real belief would print, and the answer key says which.
+- **X-ray a question:** paste a quiz question to see which wrong beliefs would still get it right. Add a question for each gap, then print it as a quiz or copy it as multiple choice. A ready-made ten-question quiz (Print a quiz) catches all ten beliefs. Every wrong option is what a real belief would print, and the answer key says which.
 - **Scan a class:** paste everyone's answers to one question. Students are grouped by the belief that explains their answer, with the rule to teach and a question to ask next.
 - **Make a case:** choose a belief, write a story and send the link. The whole case is inside the link.
 
@@ -71,6 +73,8 @@ So Pip is wrong consistently, and predictions, diagnoses and marking are all com
 | `sw.js` | Offline use |
 | `toy.js` | The front page: ideas to throw and rub out |
 | `street.js` | The street of cases |
+| `hang.js` | The menu on its string, and the blind with every feature |
+| `rooms.js`, `rooms.css`, `props.js` | The desk, line-up, lock, two heads, notebook and floor, with their styles and drawings |
 | `front.js` | Front page data, made by `tests/make_front.py`, so the page opens before Python has downloaded |
 | `art.js` | Drawings and sound |
 | `stage.js` | Rubbing out, the window in Pip's head, stamps, the torch, page wipes |

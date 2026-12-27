@@ -1,9 +1,8 @@
 // The teacher's desk: find one mistake, X-ray a question, scan a class, make a case.
-import { pip, play } from "./art.js";
+import { body, pip } from "./art.js";
+import { rail, toolTop } from "./rooms.js";
 
 export const COLORS = ["#dcff3c", "#8fe3ff", "#ffa02e", "#b79bff", "#5ff0b0", "#ff8fb3", "#ffe45c", "#7fa8ff", "#ffd9e6", "#ff6f59"];
-const TABS = [["finder", "Find a mistake"], ["xray", "X-ray a question"], ["scan", "Scan a class"], ["make", "Make a case"]];
-export const tabs = (now) => `<nav class="tabs" aria-label="Teacher tools">${TABS.map(([h, t]) => `<a href="#${h}" ${h === now ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
 
 // Cases people make travel in the link itself, so nothing is stored anywhere.
 export const pack = (parts) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(parts)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -27,9 +26,9 @@ export function makeDesk({ ask, esc, $, app, draw, band, world, data, editor, pl
   // ---- which beliefs would still get this right? ----------------------
   const WEAK = 'home = ["milk"]\nhome.append("rice")\nprint(home)';
   const split = (text) => text.split(/^\s*-{3,}\s*$/m).map((q) => q.replace(/^\n+|\s+$/g, "")).filter((q) => q.trim());
-  function xray() {
+  function xray(ready = false) {
     world("lime");
-    draw(`${band("A right answer can hide a wrong idea.", "Paste a question from your next quiz. See which wrong beliefs would still get full marks.", tabs("xray"))}
+    draw(`${toolTop(ready ? "quiz" : "xray", ready ? band("A quiz that knows why.", "Ten questions, ready to print. Every wrong option is what one wrong belief would answer.", rail("quiz")) : band("A right answer can hide a wrong idea.", "Paste a question from your next quiz. See which wrong beliefs would still get full marks.", rail("xray")))}
       <div class="page bench"><form id="xray" class="stack">
         <div class="chips" role="group" aria-label="Load an example"><button type="button" data-sample="weak">A weak question</button><button type="button" data-sample="ours">A ready-made quiz</button></div>
         <div><label for="xc">Your question, as a program</label><textarea id="xc" class="editor" rows="11" spellcheck="false" autocapitalize="off">${esc(WEAK)}</textarea><p class="field-note soft">Testing a whole quiz? Put a line with --- between questions.</p></div>
@@ -54,8 +53,9 @@ export function makeDesk({ ask, esc, $, app, draw, band, world, data, editor, pl
       app.querySelectorAll("[data-add]").forEach((b) => { b.onclick = () => { $("#xc").value = `${$("#xc").value.trimEnd()}\n---\n${belief(b.dataset.add).next}`; $("#xray").requestSubmit(); }; });
       if ($("#paper")) $("#paper").onclick = () => printQuiz(r.questions);
       if ($("#quiz")) $("#quiz").onclick = () => copy(multipleChoice(r.questions), $("#quiz-news"), "Copied, with an answer key that names the belief behind each wrong option.");
-      if (innerWidth <= 860) $("#rays").scrollIntoView({ block: "start" });
+      if (innerWidth <= 860 && !ready) $("#rays").scrollIntoView({ block: "start" });
     };
+    if (ready) { $("#xc").value = data.check.pre.join("\n---\n"); $("#xray").requestSubmit(); $("#rays .stack").prepend($("#paper").parentElement, $("#quiz-news")); $("#paper").classList.add("primary"); }
   }
   // The question is a wall. Ideas it can catch bounce off; the rest roll through to full marks.
   const gate = (r) => `<div class="gate" aria-hidden="true"><i class="wall">?</i><b>Caught</b><b>Full marks</b>${[...r.caught.map((id, k) => [id, k, true]), ...r.missed.map((id, k) => [id, k, false])].map(([id, k, hit]) => `<i class="ball ${hit ? "hit" : ""}" style="background:${color(id)};left:${hit ? 1 + (k % 4) * 10 : 56 + (k % 4) * 10.6}%;bottom:${46 + Math.floor(k / 4) * 44}px">${hit ? "!" : "?"}</i>`).join("")}</div>`;
@@ -111,7 +111,7 @@ export function makeDesk({ ask, esc, $, app, draw, band, world, data, editor, pl
   });
   function scan() {
     world("lime");
-    draw(`${band("What is the class really thinking?", "One question, everyone's answers. See which wrong belief to teach against first.", tabs("scan"))}
+    draw(`${toolTop("scan", band("What is the class really thinking?", "One question, everyone's answers. See which wrong belief to teach against first.", rail("scan")))}
       <form class="page" id="scan"><div class="chips"><button type="button" id="made-up">Load a made-up class</button></div>
         <div class="questions"><div><label for="sc">The question, as a program</label><textarea id="sc" class="editor" rows="9" spellcheck="false" autocapitalize="off"></textarea></div>
         <div><label for="sa">One answer per line</label><textarea id="sa" rows="9" spellcheck="false" autocapitalize="off" placeholder="Asha: [1, 2, 3]"></textarea><p class="field-note soft">Names are optional. If an answer has several lines, put | between them. Nothing leaves this browser.</p></div></div>
@@ -139,14 +139,24 @@ export function makeDesk({ ask, esc, $, app, draw, band, world, data, editor, pl
   // ---- write a case for somebody else ----------------------------------
   function make() {
     world("lime");
-    draw(`${band("Build your own wrong Pip.", "Pick a belief, write a story around it, and send the link to your class or a friend.", tabs("make"))}
+    draw(`${toolTop("make", band("Build your own wrong Pip.", "Pick a belief, write a story around it, and send the link to your class or a friend.", rail("make")))}
       <form class="page bench" id="make"><div class="stack">
         <div><label for="mt">Title</label><input id="mt" maxlength="80" value="The missing sandwich"></div>
         <div><label for="ms">Story, without giving it away</label><textarea id="ms" class="prose" rows="3" maxlength="400">Pip runs the school canteen. The orders keep coming out wrong.</textarea></div>
         <div><label for="mc">First program they'll see</label><textarea id="mc" class="editor" rows="5" maxlength="1500" spellcheck="false" autocapitalize="off">orders = ["roti", "rice"]
 print(len(orders))</textarea></div>
         <p class="no" role="alert"></p><div class="row"><button class="primary">Copy the link</button><button type="button" id="try">Play it yourself</button></div><p id="made" role="status"></p></div>
-        <fieldset><legend><strong>What does this Pip believe?</strong></legend>${data.beliefs.map((b, i) => `<label class="belief" style="--c:${COLORS[i]}"><input type="radio" name="mb" value="${i}" ${i === 6 ? "checked" : ""}><span>${esc(b.text)}</span></label>`).join("")}</fieldset></form>`);
+        <div class="stack"><div class="preview"><div class="sign"><strong></strong><span></span></div><div class="preview-pip">${body("sure")}<i class="ball">?</i><p class="says"></p></div></div><fieldset><legend><strong>What does this Pip believe?</strong></legend>${data.beliefs.map((b, i) => `<label class="belief" style="--c:${COLORS[i]}"><input type="radio" name="mb" value="${i}" ${i === 6 ? "checked" : ""}><span>${esc(b.text)}</span></label>`).join("")}</fieldset></div></form>`);
+    // What the student will meet, redrawn as you type.
+    const preview = () => {
+      const i = Number($("[name=mb]:checked").value), r = ask("probe", `c${i}`, $("#mc").value);
+      $(".preview strong").textContent = $("#mt").value || "Pip needs you";
+      $(".preview .sign span").textContent = $("#ms").value;
+      $(".preview .ball").style.background = COLORS[i];
+      $(".preview .says").textContent = r.ok ? `It prints ${r.pip.replace(/\n/g, ", ") || "nothing"}. Easy.` : "I can't read that program yet.";
+    };
+    $("#make").addEventListener("input", preview);
+    preview();
     const build = () => {
       const b = Number($("[name=mb]:checked").value), code = $("#mc").value, r = ask("probe", `c${b}`, code);
       const wrong = !r.ok ? r.message : r.pip !== r.real ? "Pip already gets this first program wrong, which gives the belief away. Start with one Pip gets right." : "";
@@ -156,5 +166,5 @@ print(len(orders))</textarea></div>
     $("#make").onsubmit = (e) => { e.preventDefault(); const link = build(); if (link) { sound("proven"); copy(link, $("#made"), "Copied. The whole case is inside the link, so there's nothing to upload."); } };
     $("#try").onclick = () => { const link = build(); if (link) location.hash = link.split("#")[1]; };
   }
-  return { xray, scan, make };
+  return { xray, quiz: () => xray(true), scan, make, classroom: { code: data.check.pre[2], answers: read(CLASS.join("\n")) } };
 }

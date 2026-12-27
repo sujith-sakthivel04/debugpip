@@ -3,7 +3,7 @@ import { body, play } from "./art.js";
 import { burst, calm, crumble } from "./stage.js";
 
 // What Pip thinks, and what comes up from underneath when you rub it.
-const IDEAS = [
+export const IDEAS = [
   ["digits_add", '"2" + "3"', "makes 5", "makes 23", "#dcff3c"],
   ["div_whole", "10 / 4", "is 2", "is 2.5", "#ff6f59"],
   ["one_indexed", "a[1]", "is first", "is second", "#ffe45c"],
