@@ -336,14 +336,14 @@ textarea.editor:focus { box-shadow: 0 0 0 4px var(--fg), 7px 8px 0 4px var(--lin
 /* When the pile is high, ideas slide behind the buttons, never over them. */
 .toy-words .row { position: relative; z-index: 1; }
 .toy-words .quiet { background: var(--bg); padding-inline: 8px; margin-inline: -8px; }
-.toy h1 { font-size: clamp(3rem, min(9.4vw, 17vh), 10.5rem); line-height: .86; max-width: 7.3em; text-wrap: wrap; letter-spacing: -.03em; }
+.toy h1 { font-size: clamp(3rem, min(9.4vw, 15.4vh), 10.5rem); line-height: .86; max-width: 7.3em; text-wrap: wrap; letter-spacing: -.03em; }
 .toy h1 span { color: var(--lime); display: block; }
 .toy .lead { margin-block: 20px 16px; max-width: 27em; min-height: 2.7em; font-weight: 600; }
 .toy-pip { position: absolute; z-index: 1; right: 7vw; bottom: -9vh; }
 .toy-pip svg { display: block; height: min(66vh, 40vw); overflow: visible; cursor: pointer; transform-origin: 50% 100%; }
 .toy-pip .sleeve { fill: #4b43ff; }
 .toy-pip .says { position: absolute; z-index: 5; right: 4%; bottom: calc(100% - 6px); width: max-content; max-width: 11em; margin: 0; font-size: clamp(1.4rem, 2vw, 2rem); }
-.idea { --size: clamp(96px, min(10.4vw, 19vh), 150px); position: absolute; z-index: 2; left: 0; top: 0; width: var(--size); height: var(--size); min-height: 0; padding: 0; border-radius: 50%; background: var(--c); border: 5px solid var(--ink); color: var(--ink); display: grid; align-content: center; justify-items: center; gap: 2px; line-height: 1.1; cursor: grab; touch-action: none; transition: background-color .4s; will-change: transform; }
+.idea { --size: min(var(--fit, 150px), clamp(96px, min(10.4vw, 19vh), 150px)); position: absolute; z-index: 2; left: 0; top: 0; width: var(--size); height: var(--size); min-height: 0; padding: 0; border-radius: 50%; background: var(--c); border: 5px solid var(--ink); color: var(--ink); display: grid; align-content: center; justify-items: center; gap: 2px; line-height: 1.1; cursor: grab; touch-action: none; transition: background-color .4s; will-change: transform; }
 .idea::before, .idea::after { display: none; }
 .idea code { font-weight: 800; font-size: clamp(.8rem, 1.15vw, 1.06rem); letter-spacing: -.05em; white-space: nowrap; }
 .idea span { font: 400 clamp(.98rem, 1.45vw, 1.32rem)/1 "Patrick Hand", cursive; white-space: nowrap; opacity: calc(1 - var(--rub, 0) * .85); }

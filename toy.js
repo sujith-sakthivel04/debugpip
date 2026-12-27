@@ -29,7 +29,7 @@ export function toy(root, { sound }) {
   const pipBox = root.querySelector(".toy-pip"), says = pipBox.querySelector(".says"), news = root.querySelector("#toy-news"), auto = root.querySelector("#rub-one");
   const still = calm(), drawing = () => pipBox.querySelector("svg"); // Pip is redrawn once every idea is gone.
   let w = 0, h = 0, r = 0, pipAt, words, held = null, done = 0, before = 0, awake = true;
-  const balls = [...root.querySelectorAll(".idea")].map((el, i) => ({ el, i, x: 0, y: 0, vx: 0, vy: 0, turn: 0, rubbed: 0, wait: i * .13, out: false, goal: null }));
+  const balls = [...root.querySelectorAll(".idea")].map((el, i) => ({ el, i, x: 0, y: 0, vx: 0, vy: 0, turn: 0, rubbed: 0, wait: i * .13, out: false, goal: null, restX: -99, restY: -99, calm: 0 }));
 
   root.classList.toggle("still", still);
 
@@ -53,15 +53,22 @@ export function toy(root, { sound }) {
 
   const measure = () => {
     w = root.clientWidth; h = root.clientHeight;
-    r = balls[0].el.offsetWidth / 2;
     const a = root.getBoundingClientRect(), b = drawing().getBoundingClientRect();
     pipAt = { middle: b.left - a.left + b.width / 2, left: b.left - a.left + b.width * .19, right: b.left - a.left + b.width * .81, top: b.top - a.top + b.height * .1 };
     const lead = news.getBoundingClientRect(), row = [...root.querySelectorAll(".toy-words .row > *")].map((e) => e.getBoundingClientRect());
     words = { top: lead.top - a.top, right: Math.max(...row.map((q) => q.right)) - a.left + 8, bottom: Math.max(...row.map((q) => q.bottom)) - a.top + 6 };
+    root.style.setProperty("--fit", `${Math.max(90, h - words.bottom - 4)}px`); // Small enough to roll along under the buttons.
+    r = balls[0].el.offsetWidth / 2;
     settle();
     if (w - pipAt.right < r * 2.1) pipAt.right = w; // Too narrow for an idea to fit beside Pip.
   };
   const place = (b) => { b.el.style.transform = `translate(${b.x - r}px, ${b.y - r}px) rotate(${b.turn}deg)`; };
+  // An idea that has hardly moved for a while is drawn at rest, whatever the pile does underneath.
+  const rest = (b, dt) => {
+    const far = Math.hypot(b.x - b.restX, b.y - b.restY), pushed = Math.hypot(b.vx, b.vy) > 150;
+    if (b === held || b.goal || far > (pushed ? 3 : 7)) { b.restX = b.x; b.restY = b.y; b.calm = 0; } else b.calm += dt;
+    if (b.calm < .5) place(b);
+  };
   const onPip = (b, slack = 0) => b.x > pipAt.left - slack && b.x < pipAt.right + slack && b.y > pipAt.top - slack;
   const talk = (text, squash = true) => {
     says.textContent = text;
@@ -95,12 +102,8 @@ export function toy(root, { sound }) {
     });
   };
 
-  const offWords = (b, most) => {
-    if (b.goal || b.y + r <= words.top || b.y - r >= words.bottom || b.x - r >= words.right) return;
-    const below = words.bottom - (b.y - r), beside = words.right - (b.x - r), roomBeside = w - words.right > r * 2, roomBelow = h - words.bottom > r * 2;
-    if (roomBelow && (below < beside || !roomBeside)) { b.y += Math.min(below, most); b.vy = Math.max(b.vy, 60); }
-    else { b.x += Math.min(beside, most); b.vx = Math.max(b.vx, 160); }
-  };
+  // Ideas fall behind the words to the floor. One that is left on the pile there leans to the right until it rolls clear.
+  const overWords = (b) => b.y + r > words.top - r && b.y - r < words.bottom && b.x - r < words.right;
 
   const step = (dt) => {
     for (const b of balls) {
@@ -116,14 +119,13 @@ export function toy(root, { sound }) {
         b.vx = dx * 9; b.vy = dy * 9;
         if (Math.hypot(dx, dy) < 24) { b.rubbed += dt * 2.2; b.x += Math.sin(performance.now() / 34) * 13; if (b.rubbed > 1) erase(b); }
       } else b.vy += 1900 * dt;
-      b.vx *= 1 - .35 * dt;
+      b.vx *= 1 - (Math.abs(b.vx) < 60 && !b.goal ? 4 : .35) * dt; // A slow roll comes to a stop.
       b.x += b.vx * dt; b.y += b.vy * dt;
       b.free = Math.max(0, (b.free || 0) - dt);
       if (b.x < r) { b.x = r; b.vx = Math.abs(b.vx) * .7; } if (b.x > w - r) { b.x = w - r; b.vx = -Math.abs(b.vx) * .7; }
       if (b.y < r && b.vy < 0 && !b.goal) { b.y = r; b.vy *= -.5; }
       if (b.y > h - r) { b.y = h - r; b.vy = Math.abs(b.vy) < 70 ? 0 : -Math.abs(b.vy) * .56; b.vx *= 1 - 2.4 * dt; }
-      // The instructions and buttons stay readable: ideas roll off them, down or to the right.
-      offWords(b, 700 * dt);
+      if (!b.goal && overWords(b)) b.vx += 520 * dt;
       // Loose ideas bounce off Pip.
       if (!b.free && !b.goal) {
         const nx = Math.max(pipAt.left, Math.min(b.x, pipAt.right)), ny = Math.max(pipAt.top, b.y), dx = b.x - nx, dy = b.y - ny, d = Math.hypot(dx, dy);
@@ -131,7 +133,7 @@ export function toy(root, { sound }) {
         else if (d < r) {
           const ux = dx / d, uy = dy / d, into = b.vx * ux + b.vy * uy;
           b.x += ux * (r - d); b.y += uy * (r - d);
-          if (into < 0) { b.vx -= 1.55 * into * ux; b.vy -= 1.55 * into * uy; }
+          if (into < 0) { const k = into > -90 ? 1 : 1.55; b.vx -= k * into * ux; b.vy -= k * into * uy; }
           if (into < -520 && done < balls.length) talk("Ow!");
         }
       }
@@ -144,12 +146,11 @@ export function toy(root, { sound }) {
       if (over <= 0) continue;
       const nx = dx / d, ny = dy / d, ma = a === held ? 0 : b === held ? 1 : .5, hit = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
       a.x -= nx * over * ma; a.y -= ny * over * ma; b.x += nx * over * (1 - ma); b.y += ny * over * (1 - ma);
-      if (hit > 0) { const k = hit * .78; a.vx -= k * nx; a.vy -= k * ny; b.vx += k * nx; b.vy += k * ny; }
+      if (hit > 0) { const k = hit * (hit < 90 ? .5 : .78); // A gentle touch does not bounce, or the pile would never lie still.
+        a.vx -= k * nx; a.vy -= k * ny; b.vx += k * nx; b.vy += k * ny; }
     }
-    // A crowd can push one back onto the words, so they get the last say.
-    for (const b of balls) if (b !== held && b.out) offWords(b, 2400 * dt);
     for (const b of balls) if (b.out) { b.x = Math.max(r, Math.min(w - r, b.x)); b.y = Math.min(h - r, b.y); }
-    balls.forEach(place);
+    balls.forEach((b) => rest(b, dt));
   };
 
   const local = (e) => { const a = root.getBoundingClientRect(); return { x: e.clientX - a.left, y: e.clientY - a.top }; };

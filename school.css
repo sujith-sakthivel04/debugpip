@@ -4,7 +4,7 @@
 /* ---- the pencil case ---- */
 .top { background: none; }
 .top::before { content: ""; position: absolute; inset: 0 0 8px; background: var(--bg); transition: background-color .5s var(--out); }
-.top > div:first-child { position: relative; max-width: 1560px; height: calc(var(--bar) - 16px); margin-inline: auto; padding: 0 calc(max(3.4vw, 18px) + 92px) 0 max(3.4vw, 18px); display: flex; align-items: center; justify-content: space-between; gap: 0 26px; overflow: clip; overflow-clip-margin: 0; }
+.top > div:first-child { position: relative; max-width: 1560px; height: calc(var(--bar) - 16px); margin-inline: auto; padding: 0 calc(max(3.4vw, 18px) + 182px) 0 max(3.4vw, 18px); display: flex; align-items: center; justify-content: space-between; gap: 0 26px; }
 .brand { display: flex; text-decoration: none; font: 400 clamp(1.9rem, 2.75vw, 2.6rem)/1 var(--display); color: var(--ink); flex: none; }
 .brand i { font-style: normal; display: block; padding: 6px 5px 8px; margin-right: -3px; background: #fff; clip-path: polygon(6% 0, 100% 7%, 93% 100%, 0 92%); transform: rotate(-4deg); transition: transform .3s var(--snap); }
 .brand i:nth-child(even) { transform: translateY(4px) rotate(4deg); clip-path: polygon(0 8%, 95% 0, 100% 92%, 7% 100%); }
@@ -25,9 +25,12 @@
 /* a torch, whose light is on when you're there */
 .top .t-torch span { padding: 0 52px 3px 20px; color: #fff; background: linear-gradient(#8a83ff 0 22%, #4b43ff 22% 76%, #2f27c4 76%); clip-path: polygon(0 16%, calc(100% - 42px) 16%, calc(100% - 24px) 0, 100% 0, 100% 100%, calc(100% - 24px) 100%, calc(100% - 42px) 84%, 0 84%); }
 .top .t-torch span::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 24px; background: linear-gradient(90deg, var(--ink) 0 4px, #ffa02e 4px 17px, #fff6c9 17px); }
-.t-torch::after { content: ""; position: absolute; z-index: -1; left: calc(100% - 3px); top: -34px; width: 110px; height: 88px; background: linear-gradient(90deg, #fff27acc, #fff27a00); clip-path: polygon(0 30%, 100% 0, 100% 100%, 0 70%); opacity: 0; transition: opacity .3s; }
-.t-torch:hover::after, .t-torch[aria-current]::after { opacity: 1; }
-[data-world="lime"] .t-torch::after { background: linear-gradient(90deg, #fff, #fff0); }
+/* The beam is a full cone, centred on the lens. It falls over whatever is in front of it. */
+.t-torch { --reach: clamp(190px, 19vw, 300px); --lift: 0px; z-index: 3; }
+.top .t-torch::after { content: ""; position: absolute; left: calc(100% - 2px); top: calc(var(--h) / 2); width: var(--reach); height: calc(var(--h) * 1.95); background: linear-gradient(90deg, #fff7a6e0, #fff48c66 13%, #fff48c57 65%, #fff48c00); clip-path: polygon(0 26%, 100% 0, 100% 100%, 0 74%); opacity: 0; pointer-events: none; transform-origin: 0 50%; transform: translateY(calc(-50% - var(--lift))) scaleX(.3); transition: opacity .2s, transform .35s var(--snap); }
+.top .t-torch:hover { --lift: 7px; } .top .t-torch[aria-current] { --lift: 14px; }
+.top .t-torch:hover::after, .top .t-torch[aria-current]::after { opacity: 1; transform: translateY(calc(-50% - var(--lift))); }
+[data-world="lime"] .top .t-torch::after { background: linear-gradient(90deg, #fffffff0, #ffffff73 13%, #ffffff61 65%, #fff0); }
 /* a ruler */
 .top .t-ruler span { padding: 11px 20px 0; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 40px) 8px 0 / 100% 17px no-repeat, repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 8px) 8px 0 / 100% 10px no-repeat, linear-gradient(#a8ebff 0 78%, #5fc4e6 78%); clip-path: polygon(0 0, 100% 3%, 99.4% 100%, .6% 97%); }
 /* an exercise book on a spiral */
@@ -55,11 +58,11 @@
 .cord:not(.grabbed) .string { transition: height .6s cubic-bezier(.2, 2.1, .4, 1); }
 .cord svg { display: block; width: 100%; overflow: visible; pointer-events: none; }
 .cord .sleeve { fill: #4b43ff; } .cord .outline { stroke: var(--ink) !important; stroke-width: 5; } .cord .arm { stroke: var(--pink); }
-.cord b { position: absolute; right: calc(100% + 2px); top: 34px; width: max-content; font: 400 1.35rem/1 "Patrick Hand", cursive; rotate: -8deg; pointer-events: none; display: none; }
-.cord b::after { content: ""; position: absolute; left: 30%; top: 105%; width: 34px; height: 14px; border: solid currentColor; border-width: 0 0 3px 3px; border-radius: 0 0 0 20px; }
+.cord b { position: absolute; right: calc(100% + 6px); top: 22px; width: max-content; font: 400 1.3rem/1 "Patrick Hand", cursive; text-align: center; rotate: -6deg; }
+.cord b::after { content: ""; position: absolute; left: 46%; top: 104%; width: 44px; height: 12px; border: solid currentColor; border-width: 0 0 3px 3px; border-radius: 0 0 0 20px; }
 .cord:hover:not(.grabbed) svg { animation: tug .5s ease-in-out infinite alternate; }
 @keyframes tug { to { transform: translateY(6px); } }
-@media (min-width: 1500px) { .cord b { display: block; } .top > div:first-child { padding-right: calc(max(3.4vw, 18px) + 150px); } }
+.cord.grabbed b { visibility: hidden; }
 .hem { position: absolute; z-index: 3; inset: 0 0 auto; height: var(--pull, 0px); overflow: hidden; background: #7fd8f5; border-bottom: 0 solid var(--wood-dark); box-shadow: inset 0 -14px var(--wood), inset 0 -18px var(--ink); pointer-events: none; }
 .hem:not(.grabbed) { transition: height .3s ease-in; }
 
@@ -141,14 +144,15 @@ main .exam textarea:not(.editor) { box-shadow: none; padding: 12px 130px 14px 22
   html { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' stroke='%23120c3a' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M2 2l4 11 14 16 8-7L14 6z' fill='%23ffc928'/%3E%3Cpath d='M2 2l4 11 8-7z' fill='%23ffe0b8'/%3E%3Cpath d='M20 29l8-7-4-5-8 7z' fill='%23ff8fb3'/%3E%3C/svg%3E") 2 2, auto; }
 }
 
-@media (max-width: 1240px) { .top > div:first-child { gap: 0 16px; padding-right: calc(max(3.4vw, 18px) + 78px); } .top nav a { font-size: clamp(1.1rem, 1.75vw, 1.4rem); } .top nav span { padding-inline: 12px; } .top .t-pencil span { padding: 0 38px 3px 38px; } .top .t-torch span { padding-right: 46px; } .top .t-book span { padding-left: 37px; } .horn { width: 58px; margin-right: 0; } .horn svg { width: 50px; } .brand { font-size: 1.75rem; } }
+@media (max-width: 1335px) { .top > div:first-child { gap: 0 16px; padding-right: calc(max(3.4vw, 18px) + 160px); } .top nav a { font-size: clamp(1.1rem, 1.75vw, 1.4rem); } .top nav span { padding-inline: 12px; } .top .t-pencil span { padding: 0 38px 3px 38px; } .top .t-torch span { padding-right: 46px; } .top .t-book span { padding-left: 37px; } .horn { width: 58px; margin-right: 0; } .horn svg { width: 50px; } .brand { font-size: 1.75rem; } }
 @media (max-width: 1040px) { .top nav span i { display: none; } .top nav u::first-letter { text-transform: uppercase; } .toy-pip svg { height: min(56vh, 34vw); } .top nav { gap: 6px; } .brand i { padding-inline: 3px; } }
+@media (min-width: 861px) and (max-width: 980px) { .cord b { display: none; } .top > div:first-child { gap: 0 10px; padding-right: calc(max(3.4vw, 18px) + 88px); } }
 @media (max-width: 860px) {
   :root { --bar: 130px; }
   .top > div:first-child { flex-wrap: wrap; align-content: flex-start; gap: 0; padding: 0 12px; }
-  .brand { font-size: 2.05rem; margin: 10px 0 8px 4px; } .horn { margin-right: 66px; width: 62px; margin-top: 4px; }
+  .brand { font-size: 2.05rem; margin: 10px 0 8px 4px; } .horn { margin-right: 138px; width: 50px; margin-top: 6px; } .horn svg { width: 42px; } .cord b { top: 14px; font-size: 1.08rem; right: calc(100% + 4px); } .cord b::after { width: 30px; height: 8px; }
   .top nav { order: 3; width: 100%; height: 48px; align-self: auto; justify-content: flex-start; gap: clamp(4px, 2.4vw, 26px); }
-  .top nav a { --h: 45px; font-size: clamp(.86rem, 3.9vw, 1.6rem); } .top nav span { justify-content: center; } .top nav [aria-current] span { translate: 0 -7px; } .top nav a:hover:not([aria-current]) span { translate: none; }
+  .top nav a { --h: 45px; font-size: clamp(.86rem, 3.9vw, 1.6rem); } .top nav span { justify-content: center; } .top nav [aria-current] span { translate: 0 -7px; } .top .t-torch { --reach: 132px; } .top .t-torch[aria-current] { --lift: 7px; } .top .t-torch:hover:not([aria-current]) { --lift: 0px; } .top .t-torch::after { height: calc(var(--h) * 1.6); } .top nav a:hover:not([aria-current]) span { translate: none; }
   .top .t-pencil span { padding: 0 23px 3px 20px; background: linear-gradient(90deg, #ff8fb3 0 8px, var(--ink) 8px 10px, #d3d6e4 10px 15px, var(--ink) 15px 17px, transparent 17px), linear-gradient(#ffe88a 0 26%, #ffc928 26% 74%, #e59f12 74%); clip-path: polygon(0 12%, 2% 4%, calc(100% - 20px) 4%, 100% 50%, calc(100% - 20px) 96%, 2% 96%, 0 88%); } .top .t-pencil span::after { width: 20px; background: linear-gradient(90deg, #ffe0b8 0 12px, var(--ink) 12px); }
   .top .t-torch span { padding: 0 26px 3px 8px; clip-path: polygon(0 14%, calc(100% - 24px) 14%, calc(100% - 15px) 0, 100% 0, 100% 100%, calc(100% - 15px) 100%, calc(100% - 24px) 86%, 0 86%); } .top .t-torch span::after { width: 15px; background: linear-gradient(90deg, var(--ink) 0 3px, #ffa02e 3px 10px, #fff6c9 10px); }
   .top .t-ruler span { padding: 11px 7px 0; } .top .t-book span { padding: 0 7px 2px 20px; background: linear-gradient(90deg, #d63d72 0 14px, var(--ink) 14px 16px, transparent 16px), repeating-linear-gradient(#fff 0 11px, #a9c4ff 11px 13px); } .top .t-book span::after { left: 1px; }
@@ -158,12 +162,12 @@ main .exam textarea:not(.editor) { box-shadow: none; padding: 12px 130px 14px 22
   .floor { box-shadow: inset 0 0 0 10px var(--wood), inset 0 0 0 14px var(--ink); } .floor .page { padding: 54px 30px 56px; } .floor .peek { bottom: -46px; right: 26px; } .sticks { left: 30px; }
 }
 @media (max-width: 520px) { .top nav { gap: 4px; } .top .t-pencil span { padding-right: 20px; } .top .t-torch span { padding: 0 23px 3px 6px; } .top .t-ruler span { padding-inline: 5px; } .top .t-book span { padding: 0 5px 2px 19px; } }
-@media (max-width: 380px) { .cord, .cord:hover, .cord:active { width: 47px; } }
-@media (max-width: 350px) { .top nav a { font-size: .78rem; } .top nav { gap: 2px; } .brand { font-size: 1.8rem; } .cord, .cord:hover, .cord:active { width: 44px; } }
+@media (max-width: 380px) { .brand { font-size: 1.7rem; margin-top: 6px; } .horn { margin-right: 126px; } .cord b { font-size: 1.02rem; } .cord, .cord:hover, .cord:active { width: 47px; } }
+@media (max-width: 350px) { .top nav a { font-size: .78rem; } .top nav { gap: 2px; } .cord b { display: none; } .horn { margin-right: 60px; } .brand { font-size: 1.8rem; } .cord, .cord:hover, .cord:active { width: 44px; } }
 @media (max-height: 500px) and (orientation: landscape) {
-  :root { --bar: 74px; } .top > div:first-child { flex-wrap: nowrap; align-content: center; padding: 0 76px 0 14px; gap: 0 10px; } .brand { font-size: 1.5rem; margin: 0; } .horn { margin: 0 0 0 auto; width: 46px; } .horn svg { width: 40px; }
+  :root { --bar: 74px; } .top > div:first-child { flex-wrap: nowrap; align-content: center; padding: 0 146px 0 14px; gap: 0 8px; } .cord b { top: 10px; } .brand { font-size: 1.5rem; margin: 0; } .horn { margin: 0 0 0 auto; width: 46px; } .horn svg { width: 40px; }
   .top nav { order: 0; width: auto; height: auto; align-self: stretch; gap: 6px; } .top nav a { --h: 40px; font-size: 1.05rem; } .cord, .cord:hover, .cord:active { width: 48px; right: 12px; } .zip { height: 14px; } .grade b { padding: 10px 18px 12px; font-size: 2.6rem; } .intro .swash { height: 12px; } .top > div:first-child { height: 60px; }
 }
-@media (max-height: 500px) and (max-width: 700px) and (orientation: landscape) { .brand i:nth-child(n + 6) { display: none; } .top nav a { font-size: .95rem; } .top nav { gap: 3px; } }
+@media (max-height: 500px) and (max-width: 700px) and (orientation: landscape) { .cord b { display: none; } .top > div:first-child { padding-right: 76px; } .top nav a { font-size: .95rem; } .top nav { gap: 3px; } }
 @media (prefers-reduced-motion: reduce) { .swash path, .grade path, .doodle path, .cord:hover svg { animation: none !important; } .cord .string, .hem { transition: none !important; } }
 @media print { .swash, .doodle { display: none; } body { background: #fff !important; } }

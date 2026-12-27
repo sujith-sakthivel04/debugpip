@@ -41,7 +41,7 @@ const COMPASS = `<svg class="compass" viewBox="0 0 160 160" aria-hidden="true" s
 
 export function hang(bar, { features, sound }) {
   const tags = [...bar.querySelectorAll("nav a")], cord = bar.querySelector(".cord"), zip = bar.querySelector(".zip"), slider = zip.querySelector(".slider"), gap = zip.querySelector(".gap");
-  cord.insertAdjacentHTML("beforeend", `<b>Pull me</b><i class="string"></i>${body("open")}`);
+  cord.insertAdjacentHTML("beforeend", `<b>Pull to see<br>all features</b><i class="string"></i>${body("open")}`);
   // A jolt makes every tab hop and tilt, each in its own time.
   const rattle = pendulums(tags, (bobs) => bobs.forEach((b) => { b.el.style.transform = `translateY(${(-Math.abs(b.a) * .8).toFixed(1)}px) rotate(${(b.a * .4).toFixed(2)}deg)`; }));
   const sway = pendulums([cord], ([b]) => { cord.style.rotate = `${b.a.toFixed(2)}deg`; });
