@@ -21,7 +21,8 @@ Short on time? Open `#tour` and a case plays itself in about a minute.
 - **Double trouble:** two wrong beliefs at once. That's 55 combinations and nine programs.
 - **Experiment review:** how many ideas each of your programs ruled out, and which one did the most work.
 - **Notebook:** stickers for closed cases, the rules you taught Pip, and your before, after and later results (with a CSV download and a calendar reminder for the later check).
-- **Rubbing out:** Pip is an eraser. Move over a wrong idea to rub it off and see the real rule underneath, or press "Rub it out for me".
+- **Rubbing out:** Pip is an eraser. On the front page, grab one of ten wrong ideas and scrub it on Pip to see what is really true. In a case, rub the old belief off to uncover the real rule. A button does the same if you can't drag.
+- **Pip's street:** scroll to walk past all ten cases, from morning to night, or jump to one by number.
 - The window in Pip's head shows one ball for every belief that still fits your evidence.
 - Optional sound, and a layout for phones. Animation is off if your device asks for reduced motion.
 
@@ -67,8 +68,10 @@ So Pip is wrong consistently, and predictions, diagnoses and marking are all com
 | `desk.js` | The teacher tools |
 | `tour.js` | The case that plays itself |
 | `sw.js` | Offline use |
+| `toy.js` | The front page: ideas to throw and rub out |
+| `street.js` | The street of cases |
 | `art.js` | Drawings and sound |
-| `stage.js` | Rubbing out, the window in Pip's head, page wipes |
+| `stage.js` | Rubbing out, the window in Pip's head, stamps, torch, page wipes |
 | `tests/` | Engine tests |
 
 ## Tests

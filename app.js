@@ -1,7 +1,9 @@
 // DebugPip's page. All judging happens in engine/ (Python, run by Pyodide); this file only draws.
-import { bigPip, body, eyes, pip, play, setMood, stars, sticker, watchPointer } from "./art.js";
-import { burst, mind, rubOut, scrolled, slab, wipe } from "./stage.js";
-import { copy, makeDesk, tabs, unpack } from "./desk.js";
+import { bigPip, body, pip, play, setMood, stars, sticker, torch, watchPointer } from "./art.js";
+import { burst, feed, mind, rubOut, scrolled, shine, slab, stamp, wipe } from "./stage.js";
+import { street, streetHtml } from "./street.js";
+import { toy, toyHtml } from "./toy.js";
+import { COLORS, copy, makeDesk, tabs, unpack } from "./desk.js";
 import { tour } from "./tour.js";
 
 const PYODIDE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/";
@@ -25,6 +27,7 @@ const shown = (s) => (s === "" ? "(prints nothing)" : s);
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const belief = (id) => data.beliefs.find((b) => b.id === id);
 const beliefText = (id) => belief(id).text;
+const colorOf = (id) => COLORS[data.beliefs.findIndex((b) => b.id === id)];
 const right = (r) => r.filter((x) => x.correct).length;
 const starsFor = (r) => 1 + (r.hints === 0) + (r.transfer === 2);
 
@@ -138,25 +141,14 @@ function home() {
     : count < total ? `<a class="button primary" href="#case-${open}">Open the next case</a>${saved.pre && count && !saved.post ? '<a class="button" href="#check-post">Take the after check</a>' : ""}`
       : saved.pre && !saved.post ? '<a class="button primary" href="#check-post">Take the after check</a>' : '<a class="button primary" href="#mystery">Try a mystery</a>';
   world("blue");
-  draw(`<section class="hero page"><h1>Pip is wrong about Python. <span>Find out why.</span></h1>
-      <div class="sum" role="group" aria-label="Pip says 2 in quotes plus 3 in quotes makes 5"><code aria-hidden="true">"2" + "3" =</code><div class="rub sum-rub" id="sum"><div class="truth" aria-hidden="true">23</div></div></div>
-      <div class="hero-foot"><div class="stack"><p class="lead" id="sum-news" role="status">Pip is sure the answer is 5. Rub it out and see what Python says.</p>
-      <div class="row">${next}<button class="quiet" id="sum-auto">Rub it out for me</button></div></div>
-      <div class="hero-pip">${pip("open", "Easy. I know this one.")}</div></div></section>
+  const note = `${count ? `${count} of ${total} solved.` : "Walk with Pip, and open any that you like."}${suggested.length ? ` Your check suggests starting with ${esc(data.cases[suggested[0]].title)}.` : ""}`;
+  draw(`${toyHtml(next)}
     <section class="split-story" id="story"><div class="pinned"><div class="page"><h2></h2><div class="story-code" aria-hidden="true"></div>
       <div class="minds"><div class="pips"><h3>In Pip's head</h3><div></div></div><div class="pythons"><h3>In real Python</h3><div></div></div></div></div></div></section>
-    <section class="page cases-page"><h2 class="big">Ten cases. Ten wrong ideas.</h2><p class="lead">${count ? `${count} of ${total} solved.` : "Each case hides one belief. Expose it, prove it, then teach Pip the real rule."}${suggested.length ? ` Your check suggests starting with ${esc(data.cases[suggested[0]].title)}.` : ""}</p>
-      <ol class="cases">${data.cases.map((c, i) => `<li><a href="#case-${i}" class="tile t${i}">${sticker(i, true)}<strong>${esc(c.title)}</strong><span>${esc(c.intro)}</span>${saved.solved[i] ? `<em class="stamp">Solved</em>${stars(starsFor(saved.solved[i]))}` : ""}</a></li>`).join("")}</ol></section>
-    <section class="doors"><a href="#mystery" class="door dark"><div class="eyes" aria-hidden="true">${eyes}</div><h2 class="big">Who's there?</h2><p>Mystery Pip. A new hidden belief every day and ${MYSTERY_PROGRAMS} programs to find it.</p></a>
-      <a href="#xray" class="door lime"><div class="passing" aria-hidden="true">${["#8fe3ff", "#ffa02e", "#b79bff", "#5ff0b0", "#ff8fb3", "#ffe45c", "#7fa8ff", "#ffd9e6", "#ff6f59", "#ffffff"].map((c) => `<i class="ball" style="background:${c}">?</i>`).join("")}</div><h2 class="big">Right answer. Wrong idea.</h2><p>For teachers. X-ray a quiz question to see which wrong beliefs still get full marks, or scan a whole class's answers at once.</p></a></section>
+    ${streetHtml(data.cases, saved.solved, starsFor, note)}
     <footer class="page"><p>No account, no AI model, nothing sent anywhere. After the first visit it works without internet.</p><a href="#tour">Watch a case solve itself</a></footer>`);
-  const { auto } = rubOut($("#sum"), slab("5", { size: 1 }), { sound: () => prefs.sound, done: () => {
-    $("#sum-auto")?.remove();
-    $("#sum-news").textContent = "It's 23. Quotes make it text, and + joins text. There are ten beliefs like this one. In each case Pip holds one of them, and you work out which.";
-    $(".hero-pip").innerHTML = pip("puzzled", "Wait. Twenty-three?");
-    sound("wrong");
-  } });
-  $("#sum-auto").onclick = auto;
+  toy($(".toy"), { sound });
+  street($("#street"));
   story();
 }
 
@@ -293,6 +285,7 @@ function playCase(n, made = null, show = false) {
       const r = ask("probe", n, code);
       $("#err").textContent = r.ok ? "" : r.message;
       if (!r.ok) return;
+      feed($("#code"), $(".skull"));
       s.probes.push({ code, ...r, checked: false });
       const before = s.left;
       s.left = ask("suspects", n, s.probes.map((p) => p.code));
@@ -312,7 +305,7 @@ function playCase(n, made = null, show = false) {
     if (!s.probes.length) { $("#diag").innerHTML = '<p class="soft">Ask Pip about at least one program, then say what Pip believes.</p>'; return; }
     s.step = Math.max(s.step, 1); steps();
     $("#diag").innerHTML = `<form class="stack"><h2>What does Pip believe?</h2><fieldset><legend>${double ? "Choose two. Your evidence has to rule out every other combination." : "Your evidence has to rule out every other belief."}</legend>
-      ${data.beliefs.map((b) => `<label class="belief ${s.out.has(b.id) ? "out" : ""}"><input type="${double ? "checkbox" : "radio"}" name="b" value="${b.id}" ${s.guess === b.id || (double && s.guess?.includes(b.id)) ? "checked" : ""} ${s.out.has(b.id) ? "disabled" : ""}><span>${esc(b.text)}</span></label>`).join("")}</fieldset>
+      ${data.beliefs.map((b) => `<label class="belief ${s.out.has(b.id) ? "out" : ""}" style="--c:${colorOf(b.id)}"><input type="${double ? "checkbox" : "radio"}" name="b" value="${b.id}" ${s.guess === b.id || (double && s.guess?.includes(b.id)) ? "checked" : ""} ${s.out.has(b.id) ? "disabled" : ""}><span>${esc(b.text)}</span></label>`).join("")}</fieldset>
       <div role="status">${note}</div><button class="primary">Accuse</button></form>`;
     app.querySelectorAll("[name=b]").forEach((r) => {
       r.onchange = () => {
@@ -330,7 +323,7 @@ function playCase(n, made = null, show = false) {
       if (r.verdict === "ruled_out") {
         if (!double) s.out.add(s.guess);
         s.guess = null; s.wrong++;
-        sound("wrong");
+        stamp("Ruled out", true); sound("wrong");
         if (stuck) { endMystery(false); return; }
         lineUp();
         if (mystery && budget() <= 0) $("#run").disabled = true;
@@ -338,7 +331,7 @@ function playCase(n, made = null, show = false) {
       } else if (r.verdict === "not_enough") {
         if (stuck) { endMystery(false); return; }
         diagnose(`<p class="note">That fits so far, but so ${r.others === 1 ? "does 1 other" : "do"} ${r.others === 1 ? (double ? "combination" : "belief") : `${r.others} other ${double ? "combinations" : "beliefs"}`}. Write a program where ${double ? "each one" : "it"} would make Pip slip up.</p>`);
-      } else if (mystery) { endMystery(true); } else { sound("proven"); mood("puzzled", "I do think that. Isn't it true?"); teaching(); }
+      } else if (mystery) { endMystery(true); } else { stamp("Proven"); sound("proven"); mood("puzzled", "I do think that. Isn't it true?"); teaching(); }
     };
   };
 
@@ -364,7 +357,7 @@ function playCase(n, made = null, show = false) {
     $("#diag").innerHTML = "";
     world(won ? "lime" : "night");
     $("#line-up").innerHTML = "";
-    if (won) { sound("solved"); think("right"); burst($("#pip")); }
+    if (won) { stamp("Caught"); sound("solved"); think("right"); burst($("#pip")); }
     mood(won ? "learned" : "sure", won ? "You read my mind." : "Ha! Nobody will ever know.");
     const url = `${location.origin}${location.pathname}#${double ? "double" : "mystery"}-${n.slice(1)}`;
     const brag = won ? `I worked out ${double ? "both things" : "what"} Pip gets wrong in ${plural(used, "program")}. Can you?` : "This Pip beat me. Can you work out what it gets wrong?";
@@ -439,7 +432,7 @@ function playCase(n, made = null, show = false) {
     if (!made && !show && (!saved.solved[n] || starsFor(result) >= starsFor(saved.solved[n]))) saved.solved[n] = result;
     save();
     s.step = STEPS.length; steps();
-    sound("solved"); burst($("#pip"));
+    stamp("Case closed"); sound("solved"); burst($("#pip"));
     mood("learned", "Thanks. I won't forget that.");
     const next = data.cases.findIndex((_, i) => !saved.solved[i]);
     $("#work").innerHTML = `<div class="stack"><div class="earned-now">${made ? "" : sticker(n, true)}<div><h2>Case closed</h2>${stars(starsFor(result))}</div></div>
@@ -461,13 +454,14 @@ function mysteries() {
   const played = Object.entries(saved.mystery).filter(([k]) => k[0] === "m").map(([, v]) => v), won = played.filter((m) => m.won);
   const done = saved.mystery[`m${today}`];
   world("night");
-  draw(`<div class="page night-eyes" aria-hidden="true">${eyes}</div>${band("Who's there?", `Mystery Pip, with no story and no hints. This one has one of ${data.beliefs.length} wrong beliefs, and you have ${MYSTERY_PROGRAMS} programs to prove which.`,
+  draw(`${torch(data.beliefs.map((b) => esc(b.text)))}${band("Who's there?", `Mystery Pip, with no story and no hints. This one has one of ${data.beliefs.length} wrong beliefs, and you have ${MYSTERY_PROGRAMS} programs to prove which.`,
     `<div class="row"><a class="button primary" href="#mystery-${today}">${done ? "Replay today's mystery" : "Play today's mystery"}</a><a class="button" href="#mystery-${1000 + Math.floor(Math.random() * 9000)}">Play a random one</a></div>`)}
     <div class="page mystery"><div class="stack">${played.length ? `<h2>${won.length} of ${played.length} caught</h2>${won.length ? `<p>Your best is ${plural(Math.min(...won.map((m) => m.programs)), "program")}.</p>` : ""}` : "<h2>Same number, same Pip</h2>"}
       <p>Everyone gets the same mystery each day. To challenge a friend, finish one and send them its link.</p>
       <p class="soft">Tip: one program can test several beliefs at once. Watch how many ideas are left in Pip's head after each one.</p></div>
       <div class="stack trouble"><h2 class="big">Double trouble</h2><p class="lead">Two wrong beliefs in the same head. That's 55 combinations, and you have ${DOUBLE_PROGRAMS} programs. Solve a few cases first.</p>
       <a class="button primary" href="#double-${1000 + Math.floor(Math.random() * 9000)}">Take on two at once</a></div></div>`);
+  shine($(".torch"));
 }
 
 // ---- mistake finder --------------------------------------------------
@@ -540,6 +534,7 @@ showSound();
 
 // ---- routing and start ----------------------------------------------
 function route() {
+  document.querySelector(".top").removeAttribute("style");
   const h = location.hash.slice(1);
   if (/^case-\d+$/.test(h)) playCase(Number(h.slice(5)));
   else if (/^mystery-\d{4}$/.test(h)) playCase(`m${h.slice(8)}`);

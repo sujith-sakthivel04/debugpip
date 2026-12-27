@@ -1,7 +1,7 @@
 // The teacher's desk: find one mistake, X-ray a question, scan a class, make a case.
 import { pip, play } from "./art.js";
 
-const COLORS = ["#dcff3c", "#8fe3ff", "#ffa02e", "#b79bff", "#5ff0b0", "#ff8fb3", "#ffe45c", "#7fa8ff", "#ffd9e6", "#ff6f59"];
+export const COLORS = ["#dcff3c", "#8fe3ff", "#ffa02e", "#b79bff", "#5ff0b0", "#ff8fb3", "#ffe45c", "#7fa8ff", "#ffd9e6", "#ff6f59"];
 const TABS = [["finder", "Find a mistake"], ["xray", "X-ray a question"], ["scan", "Scan a class"], ["make", "Make a case"]];
 export const tabs = (now) => `<nav class="tabs" aria-label="Teacher tools">${TABS.map(([h, t]) => `<a href="#${h}" ${h === now ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
 
@@ -123,7 +123,7 @@ export function makeDesk({ ask, esc, $, app, draw, band, world, data, editor, pl
         <div><label for="mc">First program they'll see</label><textarea id="mc" class="editor" rows="5" maxlength="1500" spellcheck="false" autocapitalize="off">orders = ["roti", "rice"]
 print(len(orders))</textarea></div>
         <p class="no" role="alert"></p><div class="row"><button class="primary">Copy the link</button><button type="button" id="try">Play it yourself</button></div><p id="made" role="status"></p></div>
-        <fieldset><legend><strong>What does this Pip believe?</strong></legend>${data.beliefs.map((b, i) => `<label class="belief"><input type="radio" name="mb" value="${i}" ${i === 6 ? "checked" : ""}><span>${esc(b.text)}</span></label>`).join("")}</fieldset></form>`);
+        <fieldset><legend><strong>What does this Pip believe?</strong></legend>${data.beliefs.map((b, i) => `<label class="belief" style="--c:${COLORS[i]}"><input type="radio" name="mb" value="${i}" ${i === 6 ? "checked" : ""}><span>${esc(b.text)}</span></label>`).join("")}</fieldset></form>`);
     const build = () => {
       const b = Number($("[name=mb]:checked").value), code = $("#mc").value, r = ask("probe", `c${b}`, code);
       const wrong = !r.ok ? r.message : r.pip !== r.real ? "Pip already gets this first program wrong, which gives the belief away. Start with one Pip gets right." : "";

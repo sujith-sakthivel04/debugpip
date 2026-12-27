@@ -22,6 +22,8 @@ export const setMood = (root, mood, words) => {
   k.classList.remove("wobble"); void k.offsetWidth; k.classList.add("wobble");
 };
 export const eyes = `<svg viewBox="28 34 64 32" aria-hidden="true" fill="none" stroke="${N}">${EYE(45)}${EYE(75)}</svg>`;
+// Pip in the dark: only the eyes show, until the pointer lights up the rest.
+export const torch = (ideas) => `<div class="torch" aria-hidden="true"><div class="in-dark">${body("open")}</div><div class="lit-up">${ideas.map((t, i) => `<p style="left:${[2, 44, 8, 55, 0, 62, 30, 4, 50, 34][i]}%;top:${[4, 9, 22, 27, 41, 46, 60, 76, 71, 88][i]}%;rotate:${[-4, 3, 2, -3, -2, 4, -5, 3, -2, 2][i]}deg">${t}</p>`).join("")}${body("open")}</div></div>`;
 export const pip = (mood, words) => `<div class="pip">${body(mood)}<p class="says">${words}</p></div>`;
 
 // One sticker per case, in case order.

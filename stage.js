@@ -127,6 +127,46 @@ export const slab = (text, { color = "#ff8fb3", font = "Patrick Hand", size = .7
   rows.forEach((r, i) => ctx.fillText(r, w / 2, h / 2 + (i - (rows.length - 1) / 2) * px * 1.1 + px * .04));
 };
 
+// The program leaves the editor as a slip of paper and goes into Pip's head.
+export function feed(box, head) {
+  if (calm()) return;
+  const a = box.getBoundingClientRect(), b = head.getBoundingClientRect(), slip = document.createElement("pre");
+  slip.className = "slip";
+  slip.setAttribute("aria-hidden", "true");
+  slip.textContent = box.value;
+  slip.style.cssText = `left:${a.left}px;top:${a.top}px;width:${Math.min(a.width, 420)}px`;
+  document.body.append(slip);
+  const dx = b.left + b.width / 2 - a.left - slip.offsetWidth / 2, dy = b.top + b.height * .25 - a.top - slip.offsetHeight / 2;
+  slip.animate([{ transform: "none" }, { transform: `translate(${dx * .45}px, ${dy * .5 - 110}px) rotate(9deg) scale(.8)`, offset: .5 }, { transform: `translate(${dx}px, ${dy}px) rotate(-6deg) scale(.12)`, opacity: .6 }], { duration: 620, easing: "cubic-bezier(.5, 0, .3, 1)" }).onfinish = () => slip.remove();
+}
+
+// A rubber stamp, slammed on the page. The same news is always written on the page too.
+export function stamp(text, bad = false) {
+  if (calm()) return;
+  document.querySelector(".slam")?.remove();
+  const s = document.createElement("div");
+  s.className = `slam ${bad ? "bad" : ""}`;
+  s.setAttribute("aria-hidden", "true");
+  s.textContent = text;
+  document.body.append(s);
+  document.getElementById("app").animate([{ transform: "none" }, { transform: "translateY(7px)", offset: .3 }, { transform: "translateY(-3px)", offset: .6 }, { transform: "none" }], { duration: 260, delay: 170 });
+  s.animate([{ transform: "scale(3.4) rotate(-20deg)", opacity: 0 }, { transform: "scale(1) rotate(-9deg)", opacity: 1, offset: .16, easing: "cubic-bezier(.2, 1.6, .5, 1)" }, { transform: "scale(1.02) rotate(-9deg)", opacity: 1, offset: .8 }, { transform: "scale(1) rotate(-9deg)", opacity: 0 }], { duration: 1250 }).onfinish = () => s.remove();
+}
+
+// A torch that follows the pointer, and wanders by itself until there is one.
+export function shine(root) {
+  const lit = root.querySelector(".lit-up"), area = root.parentElement;
+  let mine = false;
+  const at = (x, y) => { lit.style.setProperty("--x", `${x}px`); lit.style.setProperty("--y", `${y}px`); };
+  at(root.offsetWidth * .5, root.offsetHeight * .6);
+  if (!calm()) {
+    const wander = (t) => { if (mine || !root.isConnected) return; at(root.offsetWidth * (.5 + .34 * Math.sin(t / 1500)), root.offsetHeight * (.5 + .3 * Math.sin(t / 1100))); requestAnimationFrame(wander); };
+    requestAnimationFrame(wander);
+  }
+  const look = (e) => { if (!root.isConnected) { area.removeEventListener("pointermove", look); return; } mine = true; const r = lit.getBoundingClientRect(); at(e.clientX - r.left, e.clientY - r.top); };
+  area.addEventListener("pointermove", look);
+}
+
 // The window in Pip's head: one ball for every belief that still fits.
 const BALLS = ["#dcff3c", "#8fe3ff", "#ffa02e", "#ffffff", "#b79bff", "#5ff0b0", "#ff6f59", "#ffd9e6", "#ffe45c", "#7fa8ff"];
 export function mind(canvas, total) {
