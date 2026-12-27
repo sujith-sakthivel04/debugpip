@@ -77,9 +77,9 @@ main:focus { outline: none; }
 #line-up .left { font-weight: 750; margin-top: 10px; }
 
 /* Rubbing out */
-.rub { position: relative; border-radius: 18px; overflow: hidden; background: #fff; color: var(--ink); touch-action: pan-y; cursor: none; user-select: none; }
+.rub { position: relative; border-radius: 18px; overflow: hidden; background: #fff; color: var(--ink); touch-action: none; cursor: none; user-select: none; -webkit-user-select: none; }
 .rub canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .35s; }
-.rubbed { cursor: auto; user-select: auto; }
+.rubbed { cursor: auto; user-select: auto; -webkit-user-select: auto; touch-action: auto; }
 .rubbed canvas, .rubbed .eraser { opacity: 0; pointer-events: none; }
 .truth { padding: 26px 26px; min-height: 190px; display: grid; align-content: center; gap: 12px; }
 .truth .hand { font-size: 1.75rem; }
@@ -426,7 +426,7 @@ textarea.editor:focus { box-shadow: 0 0 0 4px var(--fg), 7px 8px 0 4px var(--lin
 .still .map { position: sticky; width: 100vw; margin-top: calc(100svh - 54px); bottom: auto; }
 
 /* The attic: a dark room, a torch, and Pip hiding in it. Words keep their own side of the room. */
-.attic { position: absolute; inset: 0 0 auto 46%; height: calc(100svh - 68px); min-height: 520px; overflow: hidden; }
+.attic { position: absolute; inset: 0 0 auto 46%; height: calc(100svh - 68px); min-height: 520px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .attic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .attic text { font: 400 25px "Patrick Hand", cursive; text-anchor: middle; fill: var(--ink); }
 .lit { position: absolute; inset: 0; -webkit-mask-image: radial-gradient(circle calc(var(--beam, 23vh)) at var(--x) var(--y), #000 74%, #0008 76%, #0008 97%, transparent 100%); mask-image: radial-gradient(circle calc(var(--beam, 23vh)) at var(--x) var(--y), #000 74%, #0008 76%, #0008 97%, transparent 100%); }
@@ -545,11 +545,11 @@ main { position: relative; }
   .toy-pip .says { font-size: 1.3rem; right: 0; max-width: 8em; padding: 10px 18px 24px; }
   .stop { width: 330px; }
   .stop.first { padding-bottom: 38vh; padding-top: 110px; }
-  .scene { max-height: 44vh; }
+  .scene { max-height: min(44vh, calc(100svh - 410px)); }
   .walker { left: 20%; }
   .map { gap: 3px; }
   .map button { width: 32px; height: 38px; }
-  .attic { position: relative; inset: auto; height: 330px; min-height: 0; --beam: 105px; }
+  .attic { position: relative; inset: auto; height: min(330px, 62svh); min-height: 0; --beam: 105px; }
   .attic ~ .intro { padding-top: 24px; }
   .actor, .set { display: none; }
   .visitor { width: 250px; bottom: 6vh; }
@@ -603,4 +603,50 @@ main { position: relative; }
   @keyframes drop { from { transform: translateY(-14px) scale(.95); } }
   @keyframes rise { from { transform: translateY(40px); } }
 }
+/* A phone held sideways: one slim menu row that scrolls away, and scenes that fit the short screen. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .top { position: static; }
+  .top > div { flex-wrap: nowrap; padding-block: 4px; }
+  .top nav { order: 0; width: auto; justify-content: flex-start; }
+  .bench { scroll-margin-top: 12px; }
+  .toy, .toy.still { min-height: max(370px, calc(100svh - 60px)); }
+  .toy h1 { font-size: clamp(2.4rem, 14svh, 3.6rem); }
+  .toy .lead { margin-block: 10px 6px; min-height: 1.4em; }
+  .toy .row { gap: 8px 12px; }
+  .toy .row > * { min-height: 42px; padding: 7px 14px; font-size: .9rem; }
+  .toy .row .quiet { padding-inline: 2px; }
+  .idea, .toy.still .idea { --size: 76px; border-width: 3px; }
+  .idea code { font-size: .66rem; }
+  .idea span { font-size: .86rem; }
+  .toy-pip { right: 3vw; bottom: -26px; }
+  .toy-pip svg { height: 225px; }
+  .strip { min-height: 0; }
+  .stop { width: 300px; padding-bottom: 66px; }
+  .stop.first { width: 360px; padding: 12px 30px 80px 0; gap: 8px; }
+  .stop.first h2 { font-size: 3.2rem; }
+  .stop.first .lead { font-size: 1rem; }
+  .sign { padding: 12px 20px 14px; margin-bottom: 8px; }
+  .sign > span:not(.stars) { display: none; }
+  .sign strong { font-size: 1.4rem; margin: 0; }
+  .scene { max-height: calc(100svh - 170px); }
+  .walker { width: 58px; margin-left: -29px; }
+  .road::after { height: 74px; }
+  .hills { bottom: 74px; }
+  .pinned .page { padding-block: 14px 10px; gap: 10px; }
+  .pinned h2 { font-size: 2rem; }
+  .minds h3 { font-size: 1.15rem; margin-bottom: 6px; }
+  .minds .memory { min-height: 0; }
+  .minds .memory code { font-size: 1.5rem; padding-block: 10px; }
+  .minds .printed { font-size: 1rem; margin-top: 8px; }
+  .minds .printed code { font-size: 1.2rem; }
+  .actor { display: none; }
+  .attic { min-height: 0; }
+}
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 760px) {
+  .toy .row { max-width: 60vw; }
+  .toy .lead { max-width: 44vw; }
+  .top > div { gap: 4px 14px; }
+  .toggles button { white-space: nowrap; }
+}
+
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01ms !important; } }

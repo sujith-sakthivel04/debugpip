@@ -181,9 +181,12 @@ export function shine(root, spotted) {
     };
     requestAnimationFrame((t) => { before = t; loop(t); });
   }
-  const look = (e) => { if (!root.isConnected) { area.removeEventListener("pointermove", look); return; } mine = true; const r = lit.getBoundingClientRect(); at(e.clientX - r.left, e.clientY - r.top); };
-  area.addEventListener("pointermove", look);
-  area.addEventListener("pointerdown", look);
+  const look = (e) => { mine = true; const r = lit.getBoundingClientRect(); at(Math.max(0, Math.min(r.width, e.clientX - r.left)), Math.max(0, Math.min(r.height, e.clientY - r.top))); };
+  // A mouse carries the torch from anywhere on the page. A finger has to start in the attic, and then it keeps hold.
+  const roam = (e) => { if (!root.isConnected) area.removeEventListener("pointermove", roam); else if (e.pointerType === "mouse") look(e); };
+  area.addEventListener("pointermove", roam);
+  root.addEventListener("pointerdown", (e) => { root.setPointerCapture(e.pointerId); look(e); });
+  root.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") look(e); });
 }
 
 // Real Python leans in from the side of the screen, says its answer, and leaves.
