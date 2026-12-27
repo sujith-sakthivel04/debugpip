@@ -7,8 +7,9 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 from engine import game
-from engine.cases import BELIEFS, CASES
-from engine.interpreter import run
+from engine.cases import BELIEFS, CASES, EXTRAS
+from engine.interpreter import run, trace
+from tests.explanations import EXPLANATIONS
 from tests.programs import DISCRIMINATING, PROGRAMS
 
 ALL = PROGRAMS + [p for ps in DISCRIMINATING.values() for p in ps] + \
@@ -60,6 +61,8 @@ GOOD = {
     "copy_assign": ["Both names refer to the same list, so changing one changes the other.", "b = a does not make a copy, they share one list so append shows in both", "There is only one list with two names, and a change is seen through both"],
     "loop_var_writes": ["The loop variable is just a name for the value, so the list is not changed. Use an index.", "p is a temporary variable and reassigning it doesn't affect the list", "You only change the variable; assign to prices[i] to update the list"],
     "default_fresh": ["The default list is created once when the function is defined, so calls share it.", "Python makes it only once and every call reuses the same list", "It is evaluated one time and keeps the old items; use None instead"],
+    "one_indexed": ["Python counts from 0, so guests[1] is the second guest", "The first item has index 0, not 1", "Lists don't start at 1, they start at zero"],
+    "sort_returns": [".sort() changes the list in place and returns None", "It doesn't return anything, the list itself gets sorted", "sort gives back None so you overwrite your list; use sorted() instead"],
     "or_distributes": ['"sun" on its own is truthy, so you must compare day on each side.', "A non-empty string counts as true, write day == 'sat' or day == 'sun'", "The second part is always true because it isn't compared with day"],
 }
 BAD = {
@@ -68,6 +71,8 @@ BAD = {
     "copy_assign": ["b = a makes a separate copy so changes are safe", "you should use lists carefully in python"],
     "loop_var_writes": ["the loop goes over every price in the list", "multiply each one by two in the loop"],
     "default_fresh": ["the function creates a new list every call", "you should pass the basket yourself always"],
+    "one_indexed": ["the first item is number 1 in a list", "python counts from 1 so the second is 2, not 0"],
+    "sort_returns": ["sort returns the sorted list to you", "the list gets put in order from small to big"],
     "or_distributes": ["it checks day against both of the values", "or means one of the two can happen"],
 }
 
@@ -92,6 +97,107 @@ def test_teaching(i):
 def test_unsafe_or_unsupported_code_gets_a_message(src):
     r = run(src)
     assert not r["ok"] and r["message"]
+
+
+@pytest.mark.parametrize("src", ALL)
+@pytest.mark.parametrize("belief", [None, *BELIEFS])
+def test_walking_through_gives_the_same_answer_as_running(src, belief):
+    plain, walked = run(src, belief), trace(src, belief)
+    if walked["ok"]:
+        assert walked["output"] == plain["output"] == walked["frames"][-1]["out"]
+
+
+def test_walk_shows_one_list_or_two():
+    r = game.walk("a = [1]\nb = a\nb.append(2)\nprint(a)", "copy_assign")
+    boxes = lambda f: [v["box"] for v in f["scopes"][0]["vars"]]
+    assert boxes(r["real"][-1]) == [1, 1] and boxes(r["pip"][-1]) == [1, 2]
+    assert r["split"] == 2
+
+
+def test_walk_finds_a_split_for_every_belief():
+    for b, programs in DISCRIMINATING.items():
+        for p in programs:
+            assert game.walk(p, b)["split"] is not None, p
+
+
+def test_mystery_numbers_are_stable_and_cover_every_belief():
+    assert {game.belief_of(f"m{n}") for n in range(1000, 1100)} == set(BELIEFS)
+    assert game.belief_of("m1234") == game.belief_of("m1234")
+    for n in range(1000, 1040):
+        b = game.belief_of(f"m{n}")
+        assert game.suspects(f"m{n}", []) == len(BELIEFS)
+        assert game.diagnose(f"m{n}", DISCRIMINATING[b][:1], b)["verdict"] == "proven"
+
+
+@pytest.mark.parametrize("belief,src", [(b, p) for b, ps in DISCRIMINATING.items() for p in ps])
+def test_mistake_finder_names_the_belief(belief, src):
+    r = game.find_mistake(src, run(src, belief)["output"])
+    assert r["matches"] == [belief]
+    assert game.find_mistake(src, r["real"])["correct"]
+    assert game.find_mistake(src, "something else entirely")["matches"] == []
+
+
+def test_explanation_checker_is_mostly_fair():
+    learned = lambda i, code, out, text: game.teach(i, code, out, text)["learned"]
+    good = [(t, learned(i, c, o, t)) for i, c, o, gs, _ in EXPLANATIONS for t in gs]
+    bad = [(t, learned(i, c, o, t)) for i, c, o, _, bs in EXPLANATIONS for t in bs]
+    turned_away = [t for t, ok in good if not ok]
+    let_through = [t for t, ok in bad if ok]
+    print(f"turned away {len(turned_away)} of {len(good)}, let through {len(let_through)} of {len(bad)}", turned_away, let_through)
+    assert len(turned_away) <= .05 * len(good) and len(let_through) <= .05 * len(bad)
+
+
+@pytest.mark.parametrize("pair", game.PAIRS)
+def test_every_pair_in_double_trouble_can_be_proven(pair):
+    """Two sharp programs, one per belief, are enough to exclude the other 54 possibilities."""
+    n = next(n for n in range(1000, 10000) if game.belief_of(f"d{n}") == list(pair))
+    case, evidence = f"d{n}", [DISCRIMINATING[b][0] for b in pair]
+    assert game.suspects(case, []) == 55
+    assert game.diagnose(case, evidence, list(pair)[::-1])["verdict"] == "proven"
+    assert game.diagnose(case, evidence, [pair[0]])["verdict"] == "ruled_out"
+    assert game.diagnose(case, evidence[:1], list(pair))["verdict"] == "not_enough"
+
+
+def test_two_beliefs_work_at_once():
+    src = "a = [1]\nb = a\nb.append(2)\nprint(a, 7 / 2)"
+    assert run(src)["output"] == "[1, 2] 3.5"
+    assert run(src, ["copy_assign", "div_whole"])["output"] == "[1] 3"
+
+
+@pytest.mark.parametrize("i", range(len(BELIEFS)))
+def test_every_belief_can_be_made_into_a_case(i):
+    case, b = f"c{i}", list(BELIEFS)[i]
+    assert game.belief_of(case) == b
+    evidence = DISCRIMINATING[b][:1]
+    assert game.diagnose(case, evidence, b)["verdict"] == "proven"
+    first, second = game.transfer(case)
+    assert game.mark(first, run(first, b)["output"])["matches"] == b and run(second)["ok"]
+
+
+@pytest.mark.parametrize("i,good,bad", [
+    (8, "The quotes make them text, so + joins them together", "Python adds up to 5 because they are numbers"),
+    (9, "/ always gives a decimal number, use // for a whole one", "Python drops the decimal part when you divide")])
+def test_teaching_the_extra_beliefs(i, good, bad):
+    case = f"c{list(BELIEFS).index(EXTRAS[i - 8]['belief'])}"
+    code = EXTRAS[i - 8]["post"]
+    assert game.teach(case, code, run(code)["output"], good)["learned"]
+    assert not game.teach(case, code, run(code)["output"], bad)["learned"]
+
+
+def test_class_scan_sorts_answers():
+    code = "a = [1, 2]\nb = a\nb.append(3)\nprint(a)"
+    r = game.scan_class(code, [["A", "[1, 2, 3]"], ["B", "[1,2]"], ["C", "[1, 2]"], ["D", "3"], ["E", " "]])
+    assert [w["name"] for w in r["right"]] == ["A"] and [w["name"] for w in r["unknown"]] == ["D"]
+    assert r["groups"] == [{"beliefs": ["copy_assign"], "students": [{"name": "B", "answer": "[1,2]"}, {"name": "C", "answer": "[1, 2]"}]}]
+    assert not game.scan_class("import os", [["A", "1"]])["ok"]
+
+
+def test_xray_finds_blind_spots():
+    weak = game.xray(["home = ['milk']\nhome.append('rice')\nprint(home)"])
+    assert weak["caught"] == [] and len(weak["missed"]) == len(BELIEFS)
+    strong = game.xray([p[0] for p in DISCRIMINATING.values()])
+    assert strong["missed"] == [] and strong["named"] == list(BELIEFS)
+    assert game.xray(["print(1)", "x = 1"])["question"] == 2
 
 
 def test_page_content_does_not_leak_answers():

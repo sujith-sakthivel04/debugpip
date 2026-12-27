@@ -2,16 +2,20 @@
 
 run(source)                    behaves like real Python (checked against CPython in tests/)
 run(source, "copy_assign")     behaves like someone who holds that misconception
+run(source, ("copy_assign", "div_whole"))   holds both at once
+trace(source, belief)          the same run, with a snapshot of memory before every line
 
 Each belief changes one rule of the language and nothing else, so a student
 holding it is wrong in a consistent, discoverable way. No language model is used.
 """
 import ast
+import functools
 import operator
 
 MAX_STEPS = 20_000
 MAX_SIZE = 20_000
 MAX_DEPTH = 40
+MAX_FRAMES = 150
 
 BIN = {
     ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
@@ -63,7 +67,8 @@ class _Return(Exception):
 
 
 class Scope:
-    def __init__(self, parent=None, local_names=()):
+    def __init__(self, parent=None, local_names=(), name=""):
+        self.name = name
         self.vars, self.parent, self.local_names = {}, parent, set(local_names)
 
     def get(self, name):
@@ -109,14 +114,14 @@ class Function:
         it = self.interp
         if len(args) > len(self.params):
             raise TypeError("too many arguments")
-        scope = Scope(self.scope, self.local_names)
+        scope = Scope(self.scope, self.local_names, self.name)
         scope.vars.update(zip(self.params, args))
         for key, value in kwargs.items():
             if key not in self.params or key in scope.vars:
                 raise TypeError("bad keyword argument")
             scope.vars[key] = value
         defaults = self.defaults
-        if it.belief == "default_fresh":
+        if "default_fresh" in it.beliefs:
             # Wrong rule: the default is worked out again on every call.
             defaults = [it.eval(d, self.scope) for d in self.default_nodes]
         for key, value in zip(self.params[len(self.params) - len(defaults):], defaults):
@@ -138,7 +143,9 @@ class Function:
 
 class Interpreter:
     def __init__(self, belief=None):
-        self.belief, self.out, self.steps, self.depth = belief, [], 0, 0
+        self.beliefs = frozenset([belief] if isinstance(belief, str) else belief or ())
+        self.out, self.steps, self.depth = [], 0, 0
+        self.frames, self.boxes = None, []  # filled in only by trace()
 
     # ---- limits -------------------------------------------------------
     def tick(self):
@@ -158,6 +165,11 @@ class Interpreter:
         kind = type(op)
         if kind not in BIN:
             raise Unsupported("Pip hasn't learned that operator.")
+        if "digits_add" in self.beliefs and kind is ast.Add and (isinstance(a, str) or isinstance(b, str)) \
+                and all(type(v) is int or isinstance(v, str) and v.isdecimal() for v in (a, b)):
+            return self.sized(int(a) + int(b))  # Wrong rule: "2" + "3" is a sum.
+        if "div_whole" in self.beliefs and kind is ast.Div and type(a) is int and type(b) is int:
+            return a // b  # Wrong rule: / drops the decimal part.
         if kind is ast.Mult:
             for seq, n in ((a, b), (b, a)):
                 if isinstance(seq, (str, list, tuple)) and isinstance(n, int) and len(seq) * n > MAX_SIZE:
@@ -168,6 +180,40 @@ class Interpreter:
             raise Unsupported("Pip uses f-strings instead of % formatting.")
         return self.sized((IBIN if inplace and kind in IBIN else BIN)[kind](a, b))
 
+    # ---- memory snapshots ---------------------------------------------
+    def box(self, value):
+        """Number each list, dict or set, so two names for one object show the same number."""
+        if not isinstance(value, (list, dict, set)):
+            return None
+        for i, known in enumerate(self.boxes):
+            if known is value:
+                return i + 1
+        self.boxes.append(value)  # Keeping a reference stops Python reusing its identity.
+        return len(self.boxes)
+
+    def snapshot(self, line, scope):
+        if len(self.frames) >= MAX_FRAMES:
+            raise Unsupported("That takes too many steps to walk through. Try a shorter program.")
+        groups = []
+        while scope:
+            shown = []
+            for name, value in scope.vars.items():
+                if isinstance(value, Function):
+                    first = len(value.params) - len(value.defaults)
+                    shown += [self.variable(f"{name}'s default {p}", d)
+                              for p, d in zip(value.params[first:], value.defaults)]
+                elif not callable(value):
+                    shown.append(self.variable(name, value))
+            groups.append({"where": scope.name, "vars": shown})
+            scope = scope.parent
+        self.frames.append({"line": line, "scopes": groups, "out": "".join(self.out).rstrip("\n")})
+
+    def variable(self, name, value):
+        text = repr(value)
+        if " object at 0x" in text:
+            text = type(value).__name__
+        return {"name": name, "value": text if len(text) <= 90 else text[:87] + "...", "box": self.box(value)}
+
     # ---- statements ---------------------------------------------------
     def block(self, body, scope):
         for node in body:
@@ -175,6 +221,8 @@ class Interpreter:
 
     def stmt(self, node, scope):
         self.tick()
+        if self.frames is not None:
+            self.snapshot(node.lineno, scope)
         method = getattr(self, "do_" + type(node).__name__, None)
         if method is None:
             raise Unsupported(f"Pip hasn't learned this yet: {type(node).__name__.lower()} (line {node.lineno}).")
@@ -188,7 +236,7 @@ class Interpreter:
 
     def do_Assign(self, node, scope):
         value = self.eval(node.value, scope)
-        if self.belief == "copy_assign" and isinstance(node.value, ast.Name) \
+        if "copy_assign" in self.beliefs and isinstance(node.value, ast.Name) \
                 and isinstance(value, (list, dict, set)):
             value = value.copy()  # Wrong rule: b = a makes a second list.
         for target in node.targets:
@@ -231,7 +279,7 @@ class Interpreter:
 
     def do_For(self, node, scope):
         seq = self.eval(node.iter, scope)
-        writes_back = (self.belief == "loop_var_writes" and isinstance(seq, list)
+        writes_back = ("loop_var_writes" in self.beliefs and isinstance(seq, list)
                        and isinstance(node.target, ast.Name))
         for i, item in enumerate(seq):
             self.tick()
@@ -313,7 +361,7 @@ class Interpreter:
     def ev_BoolOp(self, node, scope):
         is_or = isinstance(node.op, ast.Or)
         first = node.values[0]
-        if self.belief == "or_distributes" and is_or and isinstance(first, ast.Compare) \
+        if "or_distributes" in self.beliefs and is_or and isinstance(first, ast.Compare) \
                 and len(first.ops) == 1 and isinstance(first.ops[0], ast.Eq):
             # Wrong rule: x == 1 or 2 means "x is 1 or x is 2".
             left = self.eval(first.left, scope)
@@ -377,7 +425,7 @@ class Interpreter:
         if isinstance(node, ast.Slice):
             return slice(*(self.eval(p, scope) if p else None for p in (node.lower, node.upper, node.step)))
         i = self.eval(node, scope)
-        if self.belief == "one_indexed" and isinstance(box, (list, str, tuple)) \
+        if "one_indexed" in self.beliefs and isinstance(box, (list, str, tuple)) \
                 and type(i) is int and i >= 0:
             if i == 0:
                 raise IndexError("index out of range")
@@ -408,11 +456,11 @@ class Interpreter:
         result = self.sized(func(*args, **kwargs))
         if target is not None:
             self.sized(target)
-            if self.belief == "string_mutates" and isinstance(target, str) \
+            if "string_mutates" in self.beliefs and isinstance(target, str) \
                     and isinstance(result, str) and isinstance(node.func.value, ast.Name):
                 # Wrong rule: name.upper() changes name itself.
                 scope.vars[node.func.value.id] = result
-            if self.belief == "sort_returns" and isinstance(target, list) \
+            if "sort_returns" in self.beliefs and isinstance(target, list) \
                     and name in ("sort", "append", "reverse", "extend", "insert", "remove"):
                 return target  # Wrong rule: list methods hand the list back.
         return result
@@ -429,20 +477,21 @@ class Interpreter:
 
     def bi_range(self, *args):
         r = range(*args)
-        if self.belief == "range_inclusive":
+        if "range_inclusive" in self.beliefs:
             r = range(r.start, r.stop + (1 if r.step > 0 else -1), r.step)  # Wrong rule: stop is included.
         return self.sized(r)
 
 
-def run(source, belief=None):
-    """Return {"ok": True, "output": str} or {"ok": False, "message": str}."""
+def _execute(source, belief, tracing):
     try:
         tree = ast.parse(source)
     except SyntaxError as e:
         return {"ok": False, "message": f"Python can't read line {e.lineno}: {e.msg}."}
-    interp = Interpreter(belief)
+    interp, scope = Interpreter(belief), Scope()
+    if tracing:
+        interp.frames = []
     try:
-        interp.block(tree.body, Scope())
+        interp.block(tree.body, scope)
     except Unsupported as e:
         return {"ok": False, "message": str(e)}
     except (_Break, _Continue, _Return):
@@ -451,4 +500,26 @@ def run(source, belief=None):
         return {"ok": False, "message": "That is nested too deeply for Pip."}
     except Exception as e:
         interp.out.append(type(e).__name__)
-    return {"ok": True, "output": "".join(interp.out).rstrip("\n")}
+    result = {"ok": True, "output": "".join(interp.out).rstrip("\n")}
+    if tracing:
+        try:
+            interp.snapshot(0, scope)
+        except Unsupported as e:
+            return {"ok": False, "message": str(e)}
+        result["frames"] = interp.frames
+    return result
+
+
+@functools.lru_cache(maxsize=4096)
+def _remembered(source, belief):
+    return _execute(source, belief, False)
+
+
+def run(source, belief=None):
+    """Return {"ok": True, "output": str} or {"ok": False, "message": str}."""
+    return dict(_remembered(source, tuple(belief) if isinstance(belief, list) else belief))
+
+
+def trace(source, belief=None):
+    """Like run(), plus "frames": the memory and output before each line, then at the end (line 0)."""
+    return _execute(source, belief, True)

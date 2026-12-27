@@ -7,11 +7,31 @@ Pip is a simulated student with one mistaken belief, such as "`b = a` makes a co
 ## How a case works
 
 1. **Probe.** Write a program. Pip predicts its output, and you can check against real Python.
-2. **Diagnose.** Accuse Pip of one of eight beliefs. The accusation holds only when your programs rule out the other seven.
-3. **Teach.** Give a program Pip gets wrong, its real output, and the reason.
+2. **Diagnose.** Accuse Pip of one of ten beliefs. The accusation holds only when your programs rule out the other nine. A counter shows how many still fit.
+3. **Teach.** Give a program Pip gets wrong, its real output, and the reason. If you're stuck, step inside Pip's head: Pip's memory and Python's run side by side, line by line, up to the point where they part.
 4. **Prove.** Predict two new programs yourself before Pip answers.
 
-A short check before and after the cases shows what changed. When your wrong answer is exactly what one of the beliefs would produce, the results say so.
+A short check before and after the cases shows what changed. When your wrong answer is exactly what one of the beliefs would produce, the results say so. You can also mark an answer "I'm sure", because being sure and wrong points to a misconception, not a slip.
+
+Short on time? Open `#tour` and a case plays itself in about a minute.
+
+## Also in the app
+
+- **Mystery Pip:** a hidden belief, six programs, no hints. The daily mystery is the same for everyone, and each mystery has a link you can send to a friend.
+- **Double trouble:** two wrong beliefs at once. That's 55 combinations and nine programs.
+- **Notebook:** stickers for closed cases, the rules you taught Pip, and your before and after results (with a CSV download).
+- **Rubbing out:** Pip is an eraser. Move over a wrong idea to rub it off and see the real rule underneath, or press "Rub it out for me".
+- The window in Pip's head shows one ball for every belief that still fits your evidence.
+- Optional sound, and a layout for phones. Animation is off if your device asks for reduced motion.
+
+## For teachers
+
+- **Find a mistake:** paste a program and a student's wrong answer to see which belief explains it, with a line-by-line walk to where it goes wrong.
+- **X-ray a question:** paste a quiz question to see which wrong beliefs would still get it right. Add a question for each gap, then copy the quiz as multiple choice. Every wrong option is what a real belief would print, and the answer key says which.
+- **Scan a class:** paste everyone's answers to one question. Students are grouped by the belief that explains their answer, with the rule to teach and a question to ask next.
+- **Make a case:** choose a belief, write a story and send the link. The whole case is inside the link.
+
+All of it runs in the browser. Names and answers aren't sent or saved.
 
 ## Run it
 
@@ -21,7 +41,7 @@ No build step, account or API key.
 python -m http.server
 ```
 
-Open http://localhost:8000. The first visit needs internet, because it downloads Python for the browser (Pyodide).
+Open http://localhost:8000. The first visit needs internet, because it downloads Python for the browser (Pyodide). After that it works offline.
 
 To publish: push to GitHub, then Settings > Pages > Deploy from a branch > `main` / root.
 
@@ -30,7 +50,7 @@ To publish: push to GitHub, then Settings > Pages > Deploy from a branch > `main
 `engine/interpreter.py` is a small Python interpreter built on the standard `ast` module. Each belief changes one rule in it:
 
 ```python
-if self.belief == "copy_assign" and isinstance(node.value, ast.Name) \
+if "copy_assign" in self.beliefs and isinstance(node.value, ast.Name) \
         and isinstance(value, (list, dict, set)):
     value = value.copy()  # Wrong rule: b = a makes a second list.
 ```
@@ -41,8 +61,13 @@ So Pip is wrong consistently, and predictions, diagnoses and marking are all com
 |---|---|
 | `engine/interpreter.py` | The interpreter and its swappable wrong rules |
 | `engine/cases.py` | Beliefs, cases, hints, check questions |
-| `engine/game.py` | Probing, diagnosing, teaching, marking |
+| `engine/game.py` | Probing, diagnosing, teaching, marking, mysteries, question X-ray, class scan |
 | `app.js`, `style.css`, `index.html` | The page |
+| `desk.js` | The teacher tools |
+| `tour.js` | The case that plays itself |
+| `sw.js` | Offline use |
+| `art.js` | Drawings and sound |
+| `stage.js` | Rubbing out, the window in Pip's head, page wipes |
 | `tests/` | Engine tests |
 
 ## Tests
@@ -52,11 +77,16 @@ pip install pytest
 python -m pytest
 ```
 
-- 120 programs give the same output in the interpreter (with no belief) and in real Python.
-- 48 probe programs, six per belief, each expose their own belief, and none of the other seven gives the same answer.
+- 142 programs give the same output in the interpreter (with no belief) and in real Python.
+- 60 probe programs, six per belief, each expose their own belief, and none of the other nine gives the same answer. The mistake finder names the right belief for all 60.
+- All 45 pairs of beliefs run together, for Double trouble.
+- The line-by-line walk ends with the same output as an ordinary run.
+- 93 sample explanations check the teaching step: 1 of 63 correct ones is turned away and 1 of 30 wrong ones gets through. They were written with AI help and some shaped the patterns, so real learners will see more misses.
 
 ## Limits
 
+- The X-ray and class scan know ten beliefs. "Catches all 10" doesn't mean a question catches every misunderstanding.
+- An answer that fits a belief is a strong hint about what a student thinks, not proof.
 - Pip reads a subset of Python: no imports, classes, `input()` or exceptions.
 - Explanations are checked with word patterns, so a correct explanation in unusual words can be turned away, and a careless one can pass. That's why teaching also needs a working counterexample and its real output.
 
@@ -64,6 +94,7 @@ python -m pytest
 
 - Brown and Burton (1978), *Diagnostic models for procedural bugs in basic mathematical skills*: modelling mistakes as small edits to a correct procedure.
 - Chase, Chin, Oppezzo and Schwartz (2009), [*Teachable Agents and the Protégé Effect*](https://doi.org/10.1007/s10956-009-9180-4): students put in more effort when learning for an agent they teach.
+- Hasan, Bagayoko and Kelley (1999), [*Misconceptions and the Certainty of Response Index (CRI)*](https://iopscience.iop.org/article/10.1088/0031-9120/34/5/304): a wrong answer given with confidence points to a misconception.
 - Qian and Lehman (2017), [*Students' Misconceptions and Other Difficulties in Introductory Programming*](https://doi.org/10.1145/3077618).
 
-Uses [Pyodide](https://pyodide.org) (MPL 2.0) and the fonts Schibsted Grotesk, JetBrains Mono and Patrick Hand (SIL Open Font License). Developed with help from Claude, an AI assistant. Code is under the MIT License.
+Uses [Pyodide](https://pyodide.org) (MPL 2.0) and the fonts Bagel Fat One, Schibsted Grotesk, JetBrains Mono and Patrick Hand (SIL Open Font License). Developed with help from Claude, an AI assistant. Code is under the MIT License.

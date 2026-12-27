@@ -1,22 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-world="blue">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DebugPip: fix the belief, not the bug</title>
 <meta name="description" content="Pip is a simulated student with one wrong belief about Python. Find it, prove it, and teach Pip better.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='3' width='20' height='26' rx='6' fill='%23f08a9d'/%3E%3Cpath d='M6 19h20v4a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z' fill='%23233a6b'/%3E%3C/svg%3E">
+<meta property="og:title" content="DebugPip: Pip is wrong about Python. Find out why.">
+<meta property="og:description" content="Write small programs to expose a simulated student's wrong belief, prove it, and teach the real rule.">
+<meta name="theme-color" content="#2b22e0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='3' width='20' height='26' rx='6' fill='%23ff8fb3'/%3E%3Cpath d='M6 19h20v4a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z' fill='%23120c3a'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
+<header class="top"><div>
   <a class="brand" href="#home">DebugPip</a>
   <nav aria-label="Main">
     <a href="#home">Cases</a>
-    <a href="#results">Results</a>
+    <a href="#mystery">Mystery</a>
+    <a href="#xray">For teachers</a>
+    <a href="#notebook">Notebook</a>
   </nav>
-</header>
-<main id="app" tabindex="-1"><p class="loading" role="status">Waking Pip up. The first visit downloads Python, so it can take a few seconds.</p></main>
+  <div class="toggles">
+    <button id="sound" aria-pressed="false">Sound</button>
+  </div>
+</div></header>
+<main id="app" tabindex="-1"><div class="page loading"><div id="wake"></div><p role="status">Waking Pip up. The first visit downloads Python, so it can take a few seconds.</p></div></main>
 <noscript>DebugPip runs Python inside your browser, so it needs JavaScript turned on.</noscript>
 <script type="module" src="app.js"></script>
 </body>

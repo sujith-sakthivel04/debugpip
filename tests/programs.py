@@ -57,6 +57,14 @@ DISCRIMINATING = {
         "a = [2, 1]\na = a.sort()\nprint(a)", "print([1].append(2))", "a = [1, 2]\nprint(a.reverse())",
         "b = [3, 1]\nc = b.sort()\nprint(c)", "x = [1]\ny = x.extend([2])\nprint(y)", "print([5, 6].remove(5))",
     ],
+    "digits_add": [
+        "print('2' + '3')", "a = '10'\nb = '5'\nprint(a + b)", "x = '1'\nx += '1'\nprint(x)",
+        "print('4' + 1)", "age = '9'\nprint(age + '0')", "t = '0'\nfor d in ['1', '2']:\n    t = t + d\nprint(t)",
+    ],
+    "div_whole": [
+        "print(7 / 2)", "print(10 / 4)", "print(1 / 2 + 1 / 2)", "x = 9\nx /= 2\nprint(x)",
+        "a = [1, 2]\nprint(sum(a) / len(a))", "print(6 / 3)",
+    ],
 }
 
 PROGRAMS = [
