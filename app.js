@@ -21,6 +21,9 @@ const load = (key, start) => { try { return { ...start, ...JSON.parse(localStora
 const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } };
 const blank = () => ({ pre: null, post: null, later: null, postAt: null, solved: {}, mystery: {} });
 let saved = load("debugpip-v1", blank());
+// Anything damaged in the browser's storage is treated as not taken yet, so no page can break on it.
+for (const k of ["pre", "post", "later"]) if (!Array.isArray(saved[k]) || saved[k].length !== data.cases.length) saved[k] = null;
+for (const k of ["solved", "mystery"]) if (!saved[k] || typeof saved[k] !== "object" || Array.isArray(saved[k])) saved[k] = {};
 const prefs = load("debugpip-prefs", {});
 const save = () => store("debugpip-v1", saved);
 const sound = (name) => play(name, prefs.sound);

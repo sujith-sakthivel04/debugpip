@@ -339,10 +339,10 @@ textarea.editor:focus { box-shadow: 0 0 0 4px var(--fg), 7px 8px 0 4px var(--lin
 .toy h1 { font-size: clamp(3rem, min(9.4vw, 15.4vh), 10.5rem); line-height: .86; max-width: 7.3em; text-wrap: wrap; letter-spacing: -.03em; }
 .toy h1 span { color: var(--lime); display: block; }
 .toy .lead { margin-block: 20px 16px; max-width: 27em; min-height: 2.7em; font-weight: 600; }
-.toy-pip { position: absolute; z-index: 1; right: 7vw; bottom: -9vh; }
+.toy-pip { position: absolute; right: 7vw; bottom: -9vh; }
 .toy-pip svg { display: block; height: min(66vh, 40vw); overflow: visible; cursor: pointer; transform-origin: 50% 100%; }
 .toy-pip .sleeve { fill: #4b43ff; }
-.toy-pip .says { position: absolute; z-index: 5; right: 4%; bottom: calc(100% - 6px); width: max-content; max-width: 11em; margin: 0; font-size: clamp(1.4rem, 2vw, 2rem); }
+.toy-pip .says { position: absolute; z-index: 3; pointer-events: none; right: 4%; bottom: calc(100% - 6px); width: max-content; max-width: 11em; margin: 0; font-size: clamp(1.4rem, 2vw, 2rem); }
 .idea { --size: min(var(--fit, 150px), clamp(96px, min(10.4vw, 19vh), 150px)); position: absolute; z-index: 2; left: 0; top: 0; width: var(--size); height: var(--size); min-height: 0; padding: 0; border-radius: 50%; background: var(--c); border: 5px solid var(--ink); color: var(--ink); display: grid; align-content: center; justify-items: center; gap: 2px; line-height: 1.1; cursor: grab; touch-action: none; transition: background-color .4s; will-change: transform; }
 .idea::before, .idea::after { display: none; }
 .idea code { font-weight: 800; font-size: clamp(.8rem, 1.15vw, 1.06rem); letter-spacing: -.05em; white-space: nowrap; }
@@ -510,7 +510,7 @@ main { position: relative; }
   .toy h1 { font-size: clamp(2.9rem, 14.6vw, 6rem); }
   .toy-pip { right: -8px; bottom: -26px; }
   .toy-pip svg { height: 225px; }
-  .toy-pip .says { font-size: 1.3rem; right: 0; max-width: 8em; padding: 10px 18px 24px; }
+  .toy-pip .says { font-size: 1.3rem; right: 14px; max-width: 8em; padding: 10px 18px 24px; }
   .stop { width: 330px; }
   .stop.first { padding-bottom: 38vh; padding-top: 110px; }
   .scene { max-height: min(44vh, calc(100svh - 410px)); }

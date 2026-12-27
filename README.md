@@ -67,11 +67,11 @@ So Pip is wrong consistently, and predictions, diagnoses and marking are all com
 | `engine/interpreter.py` | The interpreter and its swappable wrong rules |
 | `engine/cases.py` | Beliefs, cases, hints, check questions |
 | `engine/game.py` | Probing, diagnosing, teaching, marking, mysteries, question X-ray, class scan |
-| `app.js`, `style.css`, `index.html` | The page |
+| `app.js`, `style.css` | The page |
 | `desk.js` | The teacher tools |
 | `tour.js` | The case that plays itself |
 | `sw.js` | Offline use |
-| `index.html` | The page. Raise the `?v=` number on every file here when you change the site, so nobody gets a mix of old and new |
+| `index.html` | Loads everything. Raise the `?v=` number on every file here when you change the site, so nobody gets a mix of old and new |
 | `toy.js` | The front page: ideas to throw and rub out |
 | `street.js` | The street of cases |
 | `hang.js` | The pencil-case header with its zip, and the map Pip pulls down |

@@ -116,5 +116,5 @@ export function hang(bar, { features, sound }) {
     blind.querySelectorAll("a").forEach((a) => { a.onclick = () => shut(true); });
   }
   blind.oncancel = (e) => { e.preventDefault(); shut(); };
-  return { show };
+  return { show: () => show() };
 }
