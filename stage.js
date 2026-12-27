@@ -153,18 +153,50 @@ export function stamp(text, bad = false) {
   s.animate([{ transform: "scale(3.4) rotate(-20deg)", opacity: 0 }, { transform: "scale(1) rotate(-9deg)", opacity: 1, offset: .16, easing: "cubic-bezier(.2, 1.6, .5, 1)" }, { transform: "scale(1.02) rotate(-9deg)", opacity: 1, offset: .8 }, { transform: "scale(1) rotate(-9deg)", opacity: 0 }], { duration: 1250 }).onfinish = () => s.remove();
 }
 
-// A torch that follows the pointer, and wanders by itself until there is one.
-export function shine(root) {
-  const lit = root.querySelector(".lit-up"), area = root.parentElement;
-  let mine = false;
-  const at = (x, y) => { lit.style.setProperty("--x", `${x}px`); lit.style.setProperty("--y", `${y}px`); };
-  at(root.offsetWidth * .5, root.offsetHeight * .6);
-  if (!calm()) {
-    const wander = (t) => { if (mine || !root.isConnected) return; at(root.offsetWidth * (.5 + .34 * Math.sin(t / 1500)), root.offsetHeight * (.5 + .3 * Math.sin(t / 1100))); requestAnimationFrame(wander); };
-    requestAnimationFrame(wander);
+// A torch for the attic. Pip can't stand the light: hold it on Pip and Pip ducks and hides somewhere else.
+const SPOTS = [186, 456, 734];
+export function shine(root, spotted) {
+  const lit = root.querySelector(".lit"), area = root.parentElement, still = calm();
+  let mine = false, spot = 1, x = 0, y = 0, seen = 0, count = 0, before = 0, busy = false;
+  const at = (nx, ny) => { x = nx; y = ny; lit.style.setProperty("--x", `${x}px`); lit.style.setProperty("--y", `${y}px`); };
+  const hide = () => root.style.setProperty("--spot", `${SPOTS[spot] - 60}px`);
+  const pipNow = () => { const a = root.getBoundingClientRect(), e = root.querySelector(".only-eyes").getBoundingClientRect(); return { x: e.left + e.width / 2 - a.left, y: e.top + e.height / 2 - a.top }; };
+  hide();
+  const start = pipNow();
+  at(still ? start.x : root.offsetWidth * .5, still ? start.y : root.offsetHeight * .4);
+  if (!still) {
+    const loop = (t) => {
+      if (!root.isConnected) return;
+      const dt = Math.min(.05, (t - before) / 1000); before = t;
+      if (!mine) at(root.offsetWidth * (.5 + .3 * Math.sin(t / 1700)), root.offsetHeight * (.45 + .2 * Math.sin(t / 1150)));
+      const p = pipNow();
+      seen = !busy && Math.hypot(p.x - x, p.y - y) < root.offsetHeight * .15 ? seen + dt : 0;
+      if (seen > .55) {
+        busy = true; seen = 0;
+        root.classList.add("ducked");
+        if (mine) spotted(++count);
+        setTimeout(() => { spot = (spot + 1 + Math.floor(Math.random() * 2)) % 3; hide(); setTimeout(() => { root.classList.remove("ducked"); busy = false; }, 260); }, 520);
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame((t) => { before = t; loop(t); });
   }
   const look = (e) => { if (!root.isConnected) { area.removeEventListener("pointermove", look); return; } mine = true; const r = lit.getBoundingClientRect(); at(e.clientX - r.left, e.clientY - r.top); };
   area.addEventListener("pointermove", look);
+  area.addEventListener("pointerdown", look);
+}
+
+// Real Python leans in from the side of the screen, says its answer, and leaves.
+export function lean(art, text, agrees) {
+  if (calm()) return;
+  document.querySelector(".visitor")?.remove();
+  const v = document.createElement("div");
+  v.className = "visitor";
+  v.setAttribute("aria-hidden", "true");
+  v.innerHTML = `<p class="says"></p>${art}`;
+  v.querySelector(".says").textContent = `${agrees ? "Correct." : "No."} ${text.length > 40 ? "It's on the tape." : text.replace(/\n/g, ", ") || "Nothing at all."}`;
+  document.body.append(v);
+  v.animate([{ transform: "translateX(105%)" }, { transform: "translateX(0)", offset: .16, easing: "ease-in-out" }, { transform: "translateX(2%)", offset: .82, easing: "ease-in" }, { transform: "translateX(105%)" }], { duration: 2900, easing: "cubic-bezier(.2, 1.3, .4, 1)" }).onfinish = () => v.remove();
 }
 
 // The window in Pip's head: one ball for every belief that still fits.

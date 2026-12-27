@@ -1,7 +1,8 @@
 // DebugPip's page. All judging happens in engine/ (Python, run by Pyodide); this file only draws.
-import { bigPip, body, pip, play, setMood, stars, sticker, torch, watchPointer } from "./art.js";
-import { burst, feed, mind, rubOut, scrolled, shine, slab, stamp, wipe } from "./stage.js";
-import { street, streetHtml } from "./street.js";
+import { bigPip, body, pip, play, setMood, sleeper, snake, stars, sticker, attic, watchPointer } from "./art.js";
+import { burst, feed, lean, mind, rubOut, scrolled, shine, slab, stamp, wipe } from "./stage.js";
+import { FRONT } from "./front.js";
+import { place, street, streetHtml } from "./street.js";
 import { toy, toyHtml } from "./toy.js";
 import { COLORS, copy, makeDesk, tabs, unpack } from "./desk.js";
 import { tour } from "./tour.js";
@@ -11,7 +12,8 @@ const FILES = ["__init__.py", "interpreter.py", "cases.py", "game.py"];
 const MYSTERY_PROGRAMS = 6, DOUBLE_PROGRAMS = 9;
 const app = document.getElementById("app");
 
-let py, data, desk;
+let py, failed = false, desk;
+const data = FRONT.content;
 const load = (key, start) => { try { return { ...start, ...JSON.parse(localStorage.getItem(key) || "{}") }; } catch { return start; } };
 const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } };
 const blank = () => ({ pre: null, post: null, later: null, postAt: null, solved: {}, mystery: {} });
@@ -144,7 +146,7 @@ function home() {
   const note = `${count ? `${count} of ${total} solved.` : "Walk with Pip, and open any that you like."}${suggested.length ? ` Your check suggests starting with ${esc(data.cases[suggested[0]].title)}.` : ""}`;
   draw(`${toyHtml(next)}
     <section class="split-story" id="story"><div class="pinned"><div class="page"><h2></h2><div class="story-code" aria-hidden="true"></div>
-      <div class="minds"><div class="pips"><h3>In Pip's head</h3><div></div></div><div class="pythons"><h3>In real Python</h3><div></div></div></div></div></div></section>
+      <div class="minds"><div class="pips"><h3>In Pip's head</h3><div></div></div><div class="pythons"><h3>In real Python</h3><div></div></div></div></div><div class="actor pip-actor" aria-hidden="true">${body("sure")}</div><div class="actor snake-actor" aria-hidden="true">${snake}</div></div></section>
     ${streetHtml(data.cases, saved.solved, starsFor, note)}
     <footer class="page"><p>No account, no AI model, nothing sent anywhere. After the first visit it works without internet.</p><a href="#tour">Watch a case solve itself</a></footer>`);
   toy($(".toy"), { sound });
@@ -153,10 +155,10 @@ function home() {
 }
 
 // Four lines of code, run in two heads at once while you scroll.
-const STORY = "a = [1]\nb = a\nb.append(2)\nprint(a)";
+const STORY = FRONT.story.code;
 const BEATS = ["Same code. Two heads.", "So far, they agree.", "Pip makes a copy. Python doesn't.", "Now one list grows.", "And that's why Pip is wrong."];
 function story() {
-  const { pip: a, real: b } = ask("walk", STORY, "copy_assign"), root = $("#story");
+  const { pip: a, real: b } = FRONT.story, root = $("#story");
   let at = -1;
   scrolled(root, (p) => {
     const i = Math.min(4, Math.floor(p * 5));
@@ -164,6 +166,7 @@ function story() {
     at = i;
     $("h2", root).textContent = BEATS[i];
     root.dataset.beat = i;
+    $(".pip-actor", root).innerHTML = body(i === 4 ? "puzzled" : i > 1 ? "open" : "sure");
     $(".story-code", root).innerHTML = STORY.split("\n").map((l, k) => `<code class="${k === i - 1 ? "now" : k < i ? "ran" : ""}">${esc(l)}</code>`).join("");
     $(".pips > div", root).innerHTML = memory(a[i], b[i]);
     $(".pythons > div", root).innerHTML = memory(b[i], a[i]);
@@ -237,10 +240,14 @@ function playCase(n, made = null, show = false) {
   const STEPS = mystery ? ["Probe", "Accuse"] : ["Probe", "Diagnose", "Teach", "Prove"];
   const budget = () => limit - s.probes.length - s.wrong;
 
-  draw(`${band(esc(c.title), esc(c.intro), '<ol class="steps" aria-label="Steps"></ol>')}
+  draw(`<div class="case-top">${band(esc(c.title), esc(c.intro), '<ol class="steps" aria-label="Steps"></ol>')}<div class="page set" aria-hidden="true">${place(mystery || made ? "house" : n)}</div></div>
     <div class="page bench"><div id="work"></div>
     <div class="side"><div id="pip" aria-live="polite">${bigPip("sure", "")}</div><div id="line-up" role="status"></div><div id="book"></div></div><div id="diag"></div></div>`);
   world(mystery ? "night" : "blue");
+  const set = $(".set");
+  const enliven = () => { set.classList.add("near"); clearTimeout(set.rest); set.rest = setTimeout(() => set.classList.remove("near"), 4200); };
+  enliven();
+  set.onpointerenter = enliven;
   const think = mind($(".skull canvas"), size);
 
   const mood = (m, words) => setMood($("#pip"), m, words);
@@ -259,6 +266,7 @@ function playCase(n, made = null, show = false) {
         const p = s.probes[b.dataset.check];
         p.checked = true;
         book();
+        lean(snake, shown(p.real), p.pip === p.real);
         if (p.pip !== p.real) { sound("wrong"); mood("puzzled", s.step === 0 ? "Huh? But I followed the rules." : "That's not what I expected."); } else mood("sure", "Told you.");
       };
     });
@@ -454,14 +462,14 @@ function mysteries() {
   const played = Object.entries(saved.mystery).filter(([k]) => k[0] === "m").map(([, v]) => v), won = played.filter((m) => m.won);
   const done = saved.mystery[`m${today}`];
   world("night");
-  draw(`${torch(data.beliefs.map((b) => esc(b.text)))}${band("Who's there?", `Mystery Pip, with no story and no hints. This one has one of ${data.beliefs.length} wrong beliefs, and you have ${MYSTERY_PROGRAMS} programs to prove which.`,
-    `<div class="row"><a class="button primary" href="#mystery-${today}">${done ? "Replay today's mystery" : "Play today's mystery"}</a><a class="button" href="#mystery-${1000 + Math.floor(Math.random() * 9000)}">Play a random one</a></div>`)}
+  draw(`${attic}${band("Who's there?", `Mystery Pip, with no story and no hints. This one has one of ${data.beliefs.length} wrong beliefs, and you have ${MYSTERY_PROGRAMS} programs to prove which.`,
+    `<div class="row"><a class="button primary" href="#mystery-${today}">${done ? "Replay today's mystery" : "Play today's mystery"}</a><a class="button" href="#mystery-${1000 + Math.floor(Math.random() * 9000)}">Play a random one</a></div><p class="hand" id="spotted" role="status">Someone's hiding in here. Move your torch.</p>`)}
     <div class="page mystery"><div class="stack">${played.length ? `<h2>${won.length} of ${played.length} caught</h2>${won.length ? `<p>Your best is ${plural(Math.min(...won.map((m) => m.programs)), "program")}.</p>` : ""}` : "<h2>Same number, same Pip</h2>"}
       <p>Everyone gets the same mystery each day. To challenge a friend, finish one and send them its link.</p>
       <p class="soft">Tip: one program can test several beliefs at once. Watch how many ideas are left in Pip's head after each one.</p></div>
       <div class="stack trouble"><h2 class="big">Double trouble</h2><p class="lead">Two wrong beliefs in the same head. That's 55 combinations, and you have ${DOUBLE_PROGRAMS} programs. Solve a few cases first.</p>
       <a class="button primary" href="#double-${1000 + Math.floor(Math.random() * 9000)}">Take on two at once</a></div></div>`);
-  shine($(".torch"));
+  shine($(".attic"), (times) => { $("#spotted").textContent = times === 1 ? "You found Pip. Pip hates the light." : `You've found Pip ${times} times.`; sound("ask"); });
 }
 
 // ---- mistake finder --------------------------------------------------
@@ -533,8 +541,17 @@ speaker.onclick = () => { prefs.sound = !prefs.sound; store("debugpip-prefs", pr
 showSound();
 
 // ---- routing and start ----------------------------------------------
+const h0 = () => location.hash.slice(1);
+// The front page needs no Python. Everything else waits for it here.
+function waiting() {
+  world("night");
+  draw(failed ? `<div class="page loading">${body("puzzled")}<h1>Pip couldn't wake up.</h1><p>${location.protocol === "file:" ? "Open this folder through a local web server: run <strong>python -m http.server</strong> here, then visit localhost:8000." : "Check your internet connection, then try again."}</p><button class="primary" onclick="location.reload()">Try again</button></div>`
+    : `<div class="page loading">${sleeper}<h1>Waking Pip up</h1><p role="status">The first visit downloads Python, so it can take a few seconds.</p></div>`);
+}
+
 function route() {
   document.querySelector(".top").removeAttribute("style");
+  if (!py && !["", "home"].includes(h0())) { waiting(); return; }
   const h = location.hash.slice(1);
   if (/^case-\d+$/.test(h)) playCase(Number(h.slice(5)));
   else if (/^mystery-\d{4}$/.test(h)) playCase(`m${h.slice(8)}`);
@@ -550,7 +567,10 @@ function route() {
   window.scrollTo(0, 0);
 }
 
-document.getElementById("wake").innerHTML = body("thinking");
+desk = makeDesk({ ask, esc, $, app, draw, band, world, data, editor, plural, sound });
+watchPointer();
+window.addEventListener("hashchange", () => wipe(() => { route(); app.focus({ preventScroll: true }); }));
+route();
 try {
   const { loadPyodide } = await import(PYODIDE + "pyodide.mjs");
   const [runtime, ...sources] = await Promise.all([loadPyodide({ indexURL: PYODIDE }),
@@ -558,13 +578,10 @@ try {
   runtime.FS.mkdir("engine");
   FILES.forEach((f, i) => runtime.FS.writeFile(`engine/${f}`, sources[i]));
   py = runtime.runPython("import sys; sys.path.insert(0, '.')\nfrom engine.game import call\ncall");
-  data = ask("content");
-  desk = makeDesk({ ask, esc, $, app, draw, band, world, data, editor, plural, sound });
-  watchPointer();
-  window.addEventListener("hashchange", () => wipe(() => { route(); app.focus({ preventScroll: true }); }));
-  route();
+  document.documentElement.dataset.ready = "yes";
   if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => { /* works online only */ });
 } catch (err) {
   console.error(err);
-  app.innerHTML = `<div class="page loading">${body("puzzled")}<p>Pip couldn't start. ${location.protocol === "file:" ? "Open this folder through a local web server: run <strong>python -m http.server</strong> here, then visit localhost:8000." : "Check your internet connection, then try again."}</p><button class="primary" onclick="location.reload()">Try again</button></div>`;
+  failed = true;
 }
+if ($(".loading")) route();

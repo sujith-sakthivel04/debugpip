@@ -45,16 +45,39 @@ export function makeDesk({ ask, esc, $, app, draw, band, world, data, editor, pl
       sound(r.missed.length ? "wrong" : "solved");
       const n = r.missed.length, all = data.beliefs.length;
       const given = (id) => { const i = r.questions.findIndex((q) => id in q.wrong), a = r.questions[i].wrong[id] || "(prints nothing)"; return `${r.questions.length > 1 ? `Question ${i + 1}: ` : ""}they'd answer <code>${esc(a.length > 60 ? `${a.slice(0, 57)}...` : a).replace(/\n/g, " | ")}</code>${r.named.includes(id) ? "" : ", but so would someone with another belief"}`; };
-      $("#rays").innerHTML = `<div class="stack"><p class="verdict"><strong>${n}</strong><span>${n ? `of ${all} wrong beliefs still get ${questions.length > 1 ? "every answer" : "the answer"} right.` : `wrong beliefs slip through. This catches all ${all}.`}</span></p>
+      sweep($("#xc"));
+      $("#rays").innerHTML = `<div class="stack"><p class="verdict"><strong>${n}</strong><span>${n ? `of ${all} wrong beliefs still get ${questions.length > 1 ? "every answer" : "the answer"} right.` : `wrong beliefs slip through. This catches all ${all}.`}</span></p>${gate(r)}
         ${n ? `<h2>Slip through</h2><ul class="rays">${r.missed.map((id) => `<li>${ball(id)}<span>${esc(belief(id).text)}</span><button type="button" data-add="${id}" aria-label="Add a question that catches: ${esc(belief(id).text)}">Catch it</button></li>`).join("")}</ul>` : ""}
         ${r.caught.length ? `<h2>Caught</h2><ul class="rays">${r.caught.map((id) => `<li class="caught">${ball(id, "!")}<span>${esc(belief(id).text)}<small>${given(id)}</small></span></li>`).join("")}</ul>
         <div class="row"><button type="button" id="paper">Print it as a quiz</button><button type="button" id="quiz">Copy as multiple choice</button></div><p id="quiz-news" role="status"></p>` : ""}</div>`;
+      roll($(".gate"));
       app.querySelectorAll("[data-add]").forEach((b) => { b.onclick = () => { $("#xc").value = `${$("#xc").value.trimEnd()}\n---\n${belief(b.dataset.add).next}`; $("#xray").requestSubmit(); }; });
       if ($("#paper")) $("#paper").onclick = () => printQuiz(r.questions);
       if ($("#quiz")) $("#quiz").onclick = () => copy(multipleChoice(r.questions), $("#quiz-news"), "Copied, with an answer key that names the belief behind each wrong option.");
       if (innerWidth <= 860) $("#rays").scrollIntoView({ block: "start" });
     };
   }
+  // The question is a wall. Ideas it can catch bounce off; the rest roll through to full marks.
+  const gate = (r) => `<div class="gate" aria-hidden="true"><i class="wall">?</i><b>Caught</b><b>Full marks</b>${[...r.caught.map((id, k) => [id, k, true]), ...r.missed.map((id, k) => [id, k, false])].map(([id, k, hit]) => `<i class="ball ${hit ? "hit" : ""}" style="background:${color(id)};left:${hit ? 1 + (k % 4) * 10 : 56 + (k % 4) * 10.6}%;bottom:${46 + Math.floor(k / 4) * 44}px">${hit ? "!" : "?"}</i>`).join("")}</div>`;
+  function roll(box) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const w = box.clientWidth, wall = w * .46;
+    box.querySelectorAll(".ball").forEach((b, k) => {
+      const from = -b.offsetLeft - 70, hit = b.classList.contains("hit"), drop = parseFloat(b.style.bottom) - 46, options = { duration: hit ? 1500 : 1300, delay: k * 90, fill: "backwards", easing: "linear" };
+      b.animate(hit ? [{ transform: `translate(${from}px, ${drop}px) rotate(-500deg)` }, { transform: `translate(${wall - 46 - b.offsetLeft}px, ${drop}px) rotate(0)`, offset: .45, easing: "ease-out" }, { transform: `translate(${(wall - b.offsetLeft) * .3}px, -46px) rotate(-120deg)`, offset: .72, easing: "ease-in" }, { transform: "none" }]
+        : [{ transform: `translate(${from}px, ${drop}px) rotate(-700deg)` }, { transform: `translate(0, ${drop}px) rotate(0)`, offset: .82, easing: "ease-out" }, { transform: "none" }], options);
+    });
+    box.querySelector(".wall").animate([{ transform: "none" }, { transform: "translateX(5px) rotate(2deg)" }, { transform: "none" }], { duration: 130, delay: 620, iterations: 7 });
+  }
+  function sweep(box) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const beam = document.createElement("i");
+    beam.className = "beam";
+    beam.style.cssText = `left:${box.offsetLeft}px;top:${box.offsetTop}px;width:${box.offsetWidth}px;height:${box.offsetHeight}px`;
+    box.offsetParent.append(beam);
+    beam.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0 0)", offset: .5 }, { clipPath: "inset(100% 0 0 0)" }], { duration: 850, easing: "ease-in-out" }).onfinish = () => beam.remove();
+  }
+
   // Every wrong option is what a real belief would print, so a wrong choice says why.
   const LETTERS = "ABCDEFGHIJKL";
   const quiz = (questions) => questions.filter((q) => Object.keys(q.wrong).length).map((q) => {

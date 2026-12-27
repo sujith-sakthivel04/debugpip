@@ -17,6 +17,7 @@ Short on time? Open `#tour` and a case plays itself in about a minute.
 
 ## Also in the app
 
+- **Real Python** is a snake that leans in with its answer when you check one of Pip's.
 - **Mystery Pip:** a hidden belief, six programs, no hints. The daily mystery is the same for everyone, and each mystery has a link you can send to a friend.
 - **Double trouble:** two wrong beliefs at once. That's 55 combinations and nine programs.
 - **Experiment review:** how many ideas each of your programs ruled out, and which one did the most work.
@@ -43,7 +44,7 @@ No build step, account or API key.
 python -m http.server
 ```
 
-Open http://localhost:8000. The first visit needs internet, because it downloads Python for the browser (Pyodide). After that it works offline.
+Open http://localhost:8000. The front page opens at once. The first visit needs internet, because the cases download Python for the browser (Pyodide). After that it works offline.
 
 To publish: push to GitHub, then Settings > Pages > Deploy from a branch > `main` / root.
 
@@ -70,8 +71,9 @@ So Pip is wrong consistently, and predictions, diagnoses and marking are all com
 | `sw.js` | Offline use |
 | `toy.js` | The front page: ideas to throw and rub out |
 | `street.js` | The street of cases |
+| `front.js` | Front page data, made by `tests/make_front.py`, so the page opens before Python has downloaded |
 | `art.js` | Drawings and sound |
-| `stage.js` | Rubbing out, the window in Pip's head, stamps, torch, page wipes |
+| `stage.js` | Rubbing out, the window in Pip's head, stamps, the torch, page wipes |
 | `tests/` | Engine tests |
 
 ## Tests
@@ -80,6 +82,8 @@ So Pip is wrong consistently, and predictions, diagnoses and marking are all com
 pip install pytest
 python -m pytest
 ```
+
+If you change `engine/cases.py`, run `python tests/make_front.py` too. A test fails if you forget.
 
 - 142 programs give the same output in the interpreter (with no belief) and in real Python.
 - 60 probe programs, six per belief, each expose their own belief, and none of the other nine gives the same answer. The mistake finder names the right belief for all 60.

@@ -22,8 +22,30 @@ export const setMood = (root, mood, words) => {
   k.classList.remove("wobble"); void k.offsetWidth; k.classList.add("wobble");
 };
 export const eyes = `<svg viewBox="28 34 64 32" aria-hidden="true" fill="none" stroke="${N}">${EYE(45)}${EYE(75)}</svg>`;
-// Pip in the dark: only the eyes show, until the pointer lights up the rest.
-export const torch = (ideas) => `<div class="torch" aria-hidden="true"><div class="in-dark">${body("open")}</div><div class="lit-up">${ideas.map((t, i) => `<p style="left:${[2, 44, 8, 55, 0, 62, 30, 4, 50, 34][i]}%;top:${[4, 9, 22, 27, 41, 46, 60, 76, 71, 88][i]}%;rotate:${[-4, 3, 2, -3, -2, 4, -5, 3, -2, 2][i]}deg">${t}</p>`).join("")}${body("open")}</div></div>`;
+// Real Python: a snake that has read the manual. Always right, never impressed.
+export const snake = `<svg class="snake" viewBox="0 0 360 230" aria-hidden="true"><path class="tongue" d="M44 128Q26 140 14 130M26 136Q18 146 8 148" fill="none" stroke="#ff6f59" stroke-width="7" stroke-linecap="round"/>
+  <path d="M372 196C292 232 286 96 196 122" fill="none" stroke="#4b43ff" stroke-width="78"/><path d="M372 214C300 238 276 128 206 142" fill="none" stroke="#ffe45c" stroke-width="22" stroke-dasharray="17 9"/>
+  <path d="M40 116L62 70L128 44L206 58L238 108L218 158L142 176L66 158Z" fill="#4b43ff"/><path d="M42 130L124 138L222 128L216 160L142 178L66 160Z" fill="#ffe45c"/><path d="M42 129L124 137L222 126" fill="none" stroke="#120c3a" stroke-width="6"/>
+  <g class="eye"><circle cx="98" cy="92" r="23" fill="#fff"/><circle cx="166" cy="88" r="23" fill="#fff"/><circle class="pupil" cx="96" cy="98" r="9" fill="#120c3a"/><circle class="pupil" cx="164" cy="94" r="9" fill="#120c3a"/></g>
+  <path class="lids" d="M72 88L74 66L124 64L122 86ZM140 84L142 60L192 62L192 80Z" fill="#372fd6"/><path d="M74 90a24 24 0 1 0 48 0M142 86a24 24 0 1 0 48 0M122 90q10-8 20-2M190 84l26-8M74 88H122M142 84H190" fill="none" stroke="#120c3a" stroke-width="6"/><circle cx="54" cy="112" r="4" fill="#120c3a"/></svg>`;
+
+// A dark attic. The torch shows a drawn room, with Pip hiding behind the furniture.
+const NOTES = ["b = a is a copy", "range(1, 5) has a 5", "10 / 4 is 2", "a[1] is first", '"2" + "3" makes 5', "a.sort() gives a list"];
+const hider = (inside) => `<g class="hider"><g class="duck">${inside}</g></g>`;
+const PIP_UP = body("open").replace(/^<svg[^>]*>|<\/svg>$/g, "");
+export const attic = `<div class="attic" aria-hidden="true">
+  <svg class="unlit" viewBox="0 0 900 700" preserveAspectRatio="xMidYMax slice">${hider(`<g class="only-eyes" fill="none" stroke="${N}" stroke-width="4">${EYE(45)}${EYE(75)}</g>`)}</svg>
+  <div class="lit"><svg viewBox="0 0 900 700" preserveAspectRatio="xMidYMax slice">
+    <path d="M-900 0H1800V560H-900Z" fill="#3a2f9e"/><path d="M-900 560H1800V700H-900Z" fill="#2a2080"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => `<path d="M${k * 90 - 90} 0V560" stroke="#332890" stroke-width="5"/>`).join("")}
+    <path d="M664 40L842 34L848 214L668 218Z" fill="#8fe3ff"/><circle cx="780" cy="100" r="34" fill="#fff"/><path d="M754 36V216M664 128L846 124" stroke="#120c3a" stroke-width="10"/>
+    ${NOTES.map((t, k) => { const x = [66, 270, 470, 90, 300, 486][k], y = [54, 40, 66, 176, 168, 188][k]; return `<g transform="rotate(${[-4, 3, -2, 2, -3, 4][k]} ${x + 85} ${y + 40})"><path d="M${x} ${y}L${x + 168} ${y - 4}L${x + 172} ${y + 82}L${x + 4} ${y + 86}Z" fill="${["#ffe45c", "#ff8fb3", "#5ff0b0", "#8fe3ff", "#ffffff", "#ffa02e"][k]}"/><circle cx="${x + 86}" cy="${y + 9}" r="7" fill="#ff6f59"/><text x="${x + 86}" y="${y + 54}">${t.replace(/"/g, "&quot;")}</text></g>`; }).join("")}
+    ${hider(`<g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${PIP_UP}</g>`)}
+    <path d="M70 640L78 470L296 462L302 640Z" fill="#ffa02e"/><path d="M74 520L298 514M72 580L300 576M186 466V640" stroke="#120c3a" stroke-width="8"/>
+    <path d="M356 640L364 480L548 474L554 640Z" fill="#ff6f59"/><path d="M344 486L352 448L560 440L566 478Z" fill="#ff8fb3"/><circle cx="456" cy="556" r="17" fill="#ffe45c"/>
+    <path d="M620 640L616 460L846 452L852 640Z" fill="#5ff0b0"/><path d="M640 482L828 476V530L642 534ZM642 552L828 548L830 604L644 606Z" fill="#0b5a2e"/><path d="M660 482l4 50M690 480l-2 52M720 480l6 50M690 552l-6 52M740 550l4 54M776 548l-4 54" stroke="#ffe45c" stroke-width="16"/>
+  </svg></div></div>`;
+// Shown while Python downloads, if someone opens a case that quickly.
+export const sleeper = `<div class="sleeper"><p class="zz">z</p><p class="zz">z</p><p class="zz">z</p>${body("sure")}</div>`;
 export const pip = (mood, words) => `<div class="pip">${body(mood)}<p class="says">${words}</p></div>`;
 
 // One sticker per case, in case order.

@@ -47,6 +47,8 @@ const SCHOOL = `${poly("38 420 44 80 440 72 446 420", "#0b5a2e")}${poly("56 402 
   <g class="a-xray"><path d="M150 270l34 36 70-82" fill="none" stroke="${L}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></g>${[P, S, O, Y].map((c, i) => `<g class="a-hop" style="--d:${i * .09}s">${ball(286 + (i % 2) * 62, 252 + (i >> 1) * 62, 26, c)}${say(286 + (i % 2) * 62, 264 + (i >> 1) * 62, 34, "?")}</g>`).join("")}`;
 
 const scene = (art) => `<svg class="scene" viewBox="0 0 480 420" aria-hidden="true">${art}</svg>`;
+// The same place, for the top of its own case page.
+export const place = (i) => scene(SCENES[i] ?? HOUSE).replace(/lid/g, "lid-top");
 export const streetHtml = (cases, solved, starsFor, note) => `<section class="street" id="street" aria-label="The ten cases">
   <div class="strip"><div class="sky" aria-hidden="true"><i class="sun"></i>${[4, 30, 58, 82, 110].map((x, i) => `<i class="cloud" style="left:${x}%;top:${[16, 9, 20, 7, 15][i]}%"></i>`).join("")}</div><div class="hills" aria-hidden="true"></div>
     <ol class="road"><li class="stop first"><h2 class="big">Pip's street</h2><p class="lead">Ten places, ten wrong ideas. Each one is a case.</p><p class="lead">${note}</p></li>

@@ -17,8 +17,10 @@ const IDEAS = [
 ];
 const SAYS = ["Hey! That tickles.", "Oh. Really?", "I was so sure.", "Are you certain?", "Huh. Who knew.", "Do that one again?", "My head feels lighter.", "So I was wrong?", "One more. Go on.", "Wow. I was wrong ten times."];
 
+const letters = (text) => text.split(" ").map((word) => `<i class="word" aria-hidden="true">${[...word].map((c) => `<b>${c}</b>`).join("")}</i>`).join(" ");
+
 export const toyHtml = (actions) => `<section class="toy">
-  <div class="toy-words"><h1>Pip is wrong about Python. <span>Find out why.</span></h1>
+  <div class="toy-words"><h1 aria-label="Pip is wrong about Python. Find out why.">${letters("Pip is wrong about Python.")} <span>${letters("Find out why.")}</span></h1>
     <p class="lead" id="toy-news" role="status">These are Pip's ideas. Grab one and scrub it on Pip.</p><div class="row">${actions}<button class="quiet" id="rub-one">Rub one out for me</button></div></div>
   <div class="toy-pip"><p class="says">All of these are true.</p>${body("open")}</div>
   ${IDEAS.map(([id, code, wrong, , color]) => `<button class="idea" data-idea="${id}" style="--c:${color}"><code>${code.replace(/"/g, "&quot;")}</code><span>${wrong}</span></button>`).join("")}</section>`;
@@ -26,16 +28,37 @@ export const toyHtml = (actions) => `<section class="toy">
 export function toy(root, { sound }) {
   const pipBox = root.querySelector(".toy-pip"), svg = pipBox.querySelector("svg"), says = pipBox.querySelector(".says"), news = root.querySelector("#toy-news"), auto = root.querySelector("#rub-one");
   const still = calm();
-  let w = 0, h = 0, r = 0, pipAt, held = null, done = 0, before = 0, awake = true;
+  let w = 0, h = 0, r = 0, pipAt, words, held = null, done = 0, before = 0, awake = true;
   const balls = [...root.querySelectorAll(".idea")].map((el, i) => ({ el, i, x: 0, y: 0, vx: 0, vy: 0, turn: 0, rubbed: 0, wait: i * .13, out: false, goal: null }));
 
   root.classList.toggle("still", still);
+
+  // Every letter of the headline sits on a spring, so ideas can knock it about.
+  const type = [...root.querySelectorAll("h1 b")].map((el) => ({ el, x: 0, y: 0, dx: 0, dy: 0, vx: 0, vy: 0, turn: 0 }));
+  const settle = () => { const a = root.getBoundingClientRect(); type.forEach((l) => { l.el.style.transform = ""; l.dx = l.dy = l.vx = l.vy = l.turn = 0; const q = l.el.getBoundingClientRect(); l.x = q.left - a.left + q.width / 2; l.y = q.top - a.top + q.height / 2; l.r = q.width * .5; }); };
+  const spring = (dt) => {
+    for (const l of type) {
+      for (const b of balls) {
+        if (!b.out) continue;
+        const dx = l.x + l.dx - b.x, dy = l.y + l.dy - b.y, d = Math.hypot(dx, dy) || 1, over = r + l.r - d;
+        if (over > 0) { l.vx += dx / d * over * 95 * dt * 10; l.vy += dy / d * over * 95 * dt * 10; }
+      }
+      const quiet = Math.abs(l.dx) + Math.abs(l.dy) + Math.abs(l.vx) + Math.abs(l.vy) < .6;
+      if (quiet) { if (l.moved) { l.el.style.transform = ""; l.dx = l.dy = l.vx = l.vy = 0; l.moved = false; } continue; }
+      l.vx += -l.dx * 210 * dt; l.vy += -l.dy * 210 * dt; l.vx *= 1 - 7 * dt; l.vy *= 1 - 7 * dt;
+      l.dx += l.vx * dt; l.dy += l.vy * dt; l.moved = true;
+      l.el.style.transform = `translate(${l.dx.toFixed(1)}px, ${l.dy.toFixed(1)}px) rotate(${(l.dx * .5).toFixed(1)}deg)`;
+    }
+  };
 
   const measure = () => {
     w = root.clientWidth; h = root.clientHeight;
     r = balls[0].el.offsetWidth / 2;
     const a = root.getBoundingClientRect(), b = svg.getBoundingClientRect();
     pipAt = { middle: b.left - a.left + b.width / 2, left: b.left - a.left + b.width * .19, right: b.left - a.left + b.width * .81, top: b.top - a.top + b.height * .1 };
+    const lead = news.getBoundingClientRect(), row = [...root.querySelectorAll(".toy-words .row > *")].map((e) => e.getBoundingClientRect());
+    words = { top: lead.top - a.top, right: Math.max(...row.map((q) => q.right)) - a.left + 8, bottom: Math.max(...row.map((q) => q.bottom)) - a.top + 6 };
+    settle();
     if (w - pipAt.right < r * 2.1) pipAt.right = w; // Too narrow for an idea to fit beside Pip.
   };
   const place = (b) => { b.el.style.transform = `translate(${b.x - r}px, ${b.y - r}px) rotate(${b.turn}deg)`; };
@@ -92,6 +115,12 @@ export function toy(root, { sound }) {
       if (b.x < r) { b.x = r; b.vx = Math.abs(b.vx) * .7; } if (b.x > w - r) { b.x = w - r; b.vx = -Math.abs(b.vx) * .7; }
       if (b.y < r && b.vy < 0 && !b.goal) { b.y = r; b.vy *= -.5; }
       if (b.y > h - r) { b.y = h - r; b.vy = Math.abs(b.vy) < 70 ? 0 : -Math.abs(b.vy) * .56; b.vx *= 1 - 2.4 * dt; }
+      // The instructions and buttons stay readable: ideas roll off them, down or to the right.
+      if (!b.goal && b.y + r > words.top && b.y - r < words.bottom && b.x - r < words.right) {
+        const below = words.bottom - (b.y - r), beside = words.right - (b.x - r), roomBeside = w - words.right > r * 2, roomBelow = h - words.bottom > r * 2;
+        if (roomBelow && (below < beside || !roomBeside)) { b.y += Math.min(below, 700 * dt); b.vy = Math.max(b.vy, 60); }
+        else { b.x += Math.min(beside, 700 * dt); b.vx = Math.max(b.vx, 160); }
+      }
       // Loose ideas bounce off Pip.
       if (!b.free && !b.goal) {
         const nx = Math.max(pipAt.left, Math.min(b.x, pipAt.right)), ny = Math.max(pipAt.top, b.y), dx = b.x - nx, dy = b.y - ny, d = Math.hypot(dx, dy);
@@ -100,7 +129,7 @@ export function toy(root, { sound }) {
           const ux = dx / d, uy = dy / d, into = b.vx * ux + b.vy * uy;
           b.x += ux * (r - d); b.y += uy * (r - d);
           if (into < 0) { b.vx -= 1.55 * into * ux; b.vy -= 1.55 * into * uy; }
-          if (into < -520) talk("Ow!");
+          if (into < -520 && done < balls.length) talk("Ow!");
         }
       }
       b.turn += b.vx * dt * .22; b.turn *= 1 - Math.min(1, dt * 1.6);
@@ -163,13 +192,14 @@ export function toy(root, { sound }) {
   svg.addEventListener("click", () => talk(done ? "Rub another one on me." : "Everything I know is right."));
 
   start();
+  document.fonts.ready.then(() => { if (root.isConnected) settle(); });
   new ResizeObserver((_, o) => { if (!root.isConnected) { o.disconnect(); return; } if (still) start(); else measure(); }).observe(root);
   if (still) return;
   new IntersectionObserver(([e], o) => { if (!root.isConnected) o.disconnect(); const was = awake; awake = e.isIntersecting; if (awake && !was) requestAnimationFrame((t) => { before = t; loop(t); }); }).observe(root);
   const loop = (now) => {
     if (!root.isConnected || !awake) return;
     const dt = Math.min(.032, (now - before) / 1000); before = now;
-    step(dt / 2); step(dt / 2);
+    step(dt / 2); step(dt / 2); spring(dt);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame((t) => { before = t; loop(t); });

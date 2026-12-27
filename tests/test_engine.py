@@ -226,3 +226,8 @@ def test_later_questions_are_new():
 def test_starters_give_nothing_away():
     r = game.xray([c["starter"] for c in CASES])
     assert r["caught"] == []
+
+
+def test_front_page_data_is_up_to_date():
+    from tests.make_front import ROOT, front
+    assert (ROOT / "front.js").read_text(encoding="utf-8") == front(), "run python tests/make_front.py"

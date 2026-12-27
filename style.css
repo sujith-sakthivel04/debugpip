@@ -31,7 +31,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 :focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
 main:focus { outline: none; }
 ::selection { background: var(--pink); color: var(--ink); }
-.page { width: 100%; max-width: 1400px; margin-inline: auto; padding: 32px max(3.4vw, 18px) 96px; }
+.page { width: 100%; max-width: 1560px; margin-inline: auto; padding: 32px max(3.4vw, 18px) 96px; }
 .intro { padding-block: 5vh 8px; }
 .lead { font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.35; max-width: 44em; text-wrap: pretty; }
 .intro .lead { margin-top: 18px; max-width: 34em; }
@@ -41,7 +41,7 @@ main:focus { outline: none; }
 .row { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; }
 
 .top { position: sticky; top: 0; z-index: 20; background: var(--bg); transition: background-color .5s var(--out); }
-.top > div { max-width: 1400px; margin-inline: auto; padding: 10px max(3.4vw, 18px); display: flex; align-items: center; gap: 4px 34px; }
+.top > div { max-width: 1560px; margin-inline: auto; padding: 10px max(3.4vw, 18px); display: flex; align-items: center; gap: 4px 34px; }
 .brand { font: 400 1.7rem/1 var(--display); text-decoration: none; padding-block: 8px; }
 .top nav { display: flex; gap: 4px 8px; }
 .top nav a { text-decoration: none; font-weight: 650; padding: 9px 14px; border-radius: 12px; transition: transform .35s var(--snap); }
@@ -195,7 +195,7 @@ legend { padding: 0; margin-bottom: 14px; }
 table { border-collapse: collapse; width: 100%; margin-block: 20px; background: var(--panel); border-radius: 18px; overflow: hidden; }
 th, td { text-align: left; padding: 13px 16px; border-bottom: 2px solid var(--bg); vertical-align: top; }
 .scroll { overflow-x: auto; }
-.mystery { padding-top: 40px; max-width: 1400px; }
+.mystery { padding-top: 40px; }
 .mystery p { max-width: 38em; }
 .loading { min-height: 80vh; display: grid; align-content: center; justify-items: start; font: 400 clamp(1.5rem, 3vw, 2.4rem)/1.15 var(--display); }
 .loading svg { width: 170px; overflow: visible; }
@@ -357,17 +357,20 @@ textarea.editor:focus { box-shadow: 0 0 0 4px var(--fg), 7px 8px 0 4px var(--lin
 .slam.bad { background: var(--pink); outline-color: var(--pink); }
 
 /* The front page: Pip and ten ideas */
-.toy { position: relative; min-height: max(640px, calc(100svh - 68px)); overflow: hidden; border-bottom: 12px solid var(--ink); user-select: none; -webkit-user-select: none; }
-.toy-words { position: relative; z-index: 3; padding: 2vh max(3.4vw, 18px); width: fit-content; max-width: 100%; pointer-events: none; }
+.toy { position: relative; min-height: max(560px, calc(100svh - 68px)); overflow: hidden; border-bottom: 12px solid var(--ink); user-select: none; -webkit-user-select: none; }
+.toy-words { position: relative; z-index: 3; padding: 2vh max(3.4vw, 18px) 2vh max(3.4vw, 18px, calc((100vw - 1560px) / 2 + 3.4vw)); width: fit-content; max-width: 100%; pointer-events: none; }
 .toy-words .row > * { pointer-events: auto; }
-.toy h1 { font-size: clamp(3rem, min(9.4vw, 17vh), 10.5rem); line-height: .86; max-width: 8.4em; letter-spacing: -.03em; }
-.toy h1 span { color: var(--lime); }
+/* When the pile is high, ideas slide behind the buttons, never over them. */
+.toy-words .row { position: relative; z-index: 1; }
+.toy-words .quiet { background: var(--bg, #2a22dd); box-shadow: 0 0 0 6px var(--bg, #2a22dd); }
+.toy h1 { font-size: clamp(3rem, min(9.4vw, 17vh), 10.5rem); line-height: .86; max-width: 7.3em; text-wrap: wrap; letter-spacing: -.03em; }
+.toy h1 span { color: var(--lime); display: block; }
 .toy .lead { margin-block: 20px 16px; max-width: 27em; min-height: 2.7em; font-weight: 600; }
 .toy-pip { position: absolute; z-index: 1; right: 7vw; bottom: -9vh; }
 .toy-pip svg { display: block; height: min(66vh, 40vw); overflow: visible; cursor: pointer; transform-origin: 50% 100%; }
 .toy-pip .sleeve { fill: #4b43ff; }
 .toy-pip .says { position: absolute; z-index: 5; right: 4%; bottom: calc(100% - 6px); width: max-content; max-width: 11em; margin: 0; font-size: clamp(1.4rem, 2vw, 2rem); }
-.idea { --size: clamp(96px, 10.4vw, 150px); position: absolute; z-index: 2; left: 0; top: 0; width: var(--size); height: var(--size); min-height: 0; padding: 0; border-radius: 50%; background: var(--c); border: 5px solid var(--ink); color: var(--ink); display: grid; align-content: center; justify-items: center; gap: 2px; line-height: 1.1; cursor: grab; touch-action: none; transition: background-color .4s; will-change: transform; }
+.idea { --size: clamp(96px, min(10.4vw, 19vh), 150px); position: absolute; z-index: 2; left: 0; top: 0; width: var(--size); height: var(--size); min-height: 0; padding: 0; border-radius: 50%; background: var(--c); border: 5px solid var(--ink); color: var(--ink); display: grid; align-content: center; justify-items: center; gap: 2px; line-height: 1.1; cursor: grab; touch-action: none; transition: background-color .4s; will-change: transform; }
 .idea::before, .idea::after { display: none; }
 .idea code { font-weight: 800; font-size: clamp(.8rem, 1.15vw, 1.06rem); letter-spacing: -.05em; white-space: nowrap; }
 .idea span { font: 400 clamp(.98rem, 1.45vw, 1.32rem)/1 "Patrick Hand", cursive; white-space: nowrap; opacity: calc(1 - var(--rub, 0) * .85); }
@@ -398,7 +401,7 @@ textarea.editor:focus { box-shadow: 0 0 0 4px var(--fg), 7px 8px 0 4px var(--lin
 .evening .stop a::before { background: #6a60c4; }
 .stop a:focus-visible { outline: none; }
 .stop a:focus-visible .sign { outline: 4px solid var(--ink); outline-offset: 3px; }
-.scene { display: block; width: 100%; max-height: 56vh; overflow: visible; }
+.scene { display: block; width: 100%; max-height: min(56vh, calc(100svh - 312px)); overflow: visible; }
 .scene text { font-family: var(--display); text-anchor: middle; }
 .sign { align-self: center; position: relative; width: min(84%, 400px); background: #fff; padding: 16px 24px 18px; margin-bottom: 14px; clip-path: polygon(0 6%, 38% 0, 100% 4%, 98.6% 96%, 46% 100%, 1.4% 93%); transition: transform .45s var(--snap); transform: rotate(-1.6deg); line-height: 1.35; }
 .stop:nth-child(even) .sign { transform: rotate(1.4deg); }
@@ -422,17 +425,69 @@ textarea.editor:focus { box-shadow: 0 0 0 4px var(--fg), 7px 8px 0 4px var(--lin
 .map button:focus-visible { outline-color: #fff; }
 .still .map { position: sticky; width: 100vw; margin-top: calc(100svh - 54px); bottom: auto; }
 
-/* Pip in the dark */
-.torch { position: absolute; inset: 0 0 auto 38%; height: 100svh; overflow: hidden; pointer-events: none; }
-.in-dark, .lit-up { position: absolute; inset: 0; }
-.torch svg { position: absolute; left: 50%; top: 18vh; width: min(52vh, 74%); translate: -50% 0; overflow: visible; }
-.in-dark svg > :not(:last-child), .in-dark svg > :last-child > path { display: none; }
-.lit-up { background: #ffe9a8; -webkit-mask-image: radial-gradient(circle 21vh at var(--x) var(--y), #000 86%, transparent 88%); mask-image: radial-gradient(circle 21vh at var(--x) var(--y), #000 86%, transparent 88%); }
-.lit-up p { position: absolute; font: 400 clamp(1.2rem, 1.9vw, 1.8rem)/1.05 "Patrick Hand", cursive; color: var(--ink); max-width: 12em; }
-.lit-up .outline { stroke: var(--ink) !important; }
-.lit-up .sleeve { fill: #4b43ff; }
-.torch ~ .page { position: relative; }
-@media (min-width: 861px) { .torch ~ .intro { padding-top: 13vh; } .torch ~ .intro > *, .torch ~ .mystery > .stack:first-child { max-width: min(34em, 36vw); } .torch ~ .mystery .trouble { margin-top: 26vh; } }
+/* The attic: a dark room, a torch, and Pip hiding in it. Words keep their own side of the room. */
+.attic { position: absolute; inset: 0 0 auto 46%; height: calc(100svh - 68px); min-height: 520px; overflow: hidden; }
+.attic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.attic text { font: 400 25px "Patrick Hand", cursive; text-anchor: middle; fill: var(--ink); }
+.lit { position: absolute; inset: 0; -webkit-mask-image: radial-gradient(circle calc(var(--beam, 23vh)) at var(--x) var(--y), #000 74%, #0008 76%, #0008 97%, transparent 100%); mask-image: radial-gradient(circle calc(var(--beam, 23vh)) at var(--x) var(--y), #000 74%, #0008 76%, #0008 97%, transparent 100%); }
+.hider { transform: translate(var(--spot, 396px), 322px) scale(1.18); }
+.duck { transition: transform .42s cubic-bezier(.5, -.3, .7, .4); }
+.ducked .duck { transform: translateY(190px); }
+.ducked .only-eyes { opacity: 0; transition: opacity .1s .1s; }
+.attic .outline { stroke: var(--ink) !important; }
+.attic .sleeve { fill: #4b43ff; }
+#spotted { margin-top: 26px; color: var(--pink); max-width: 15em; }
+main { position: relative; }
+@media (min-width: 861px) { .attic ~ .page { padding-right: calc(55vw - max(0px, (100vw - 1560px) / 2)); position: relative; pointer-events: none; } .attic ~ .page > * { pointer-events: auto; } .attic ~ .intro { padding-top: 9vh; } .attic ~ .mystery .trouble { width: 80vw; } }
+
+/* Real Python */
+.snake { display: block; width: 100%; overflow: visible; }
+.visitor { position: fixed; z-index: 34; right: -14px; bottom: 9vh; width: clamp(280px, 31vw, 480px); pointer-events: none; }
+.visitor .says { background: #ffe45c; width: fit-content; margin: 0 0 -8px 4%; font-size: clamp(1.6rem, 2.4vw, 2.3rem); color: var(--ink); }
+.actor { position: absolute; z-index: 1; bottom: -14px; pointer-events: none; }
+@media (min-width: 861px) { .minds .pips { padding-left: calc(14vw - max(0px, (100vw - 1560px) / 2)); } .minds .pythons { padding-right: calc(17vw - max(0px, (100vw - 1560px) / 2)); } .minds .memory { flex-wrap: nowrap; } .minds .box { min-width: 9vw; } .minds .memory code { font-size: clamp(1.2rem, 2.7vw, 3rem); } }
+.pip-actor { left: 1vw; width: min(14vw, 32vh); }
+.pip-actor svg { display: block; width: 100%; overflow: visible; }
+.pip-actor .sleeve { fill: #4b43ff; }
+.pip-actor .outline { stroke: var(--ink) !important; }
+.snake-actor { right: -10px; bottom: 0; width: min(21vw, 44vh); }
+.minds { position: relative; z-index: 2; }
+
+/* Each case opens in front of its own place on the street */
+.case-top { position: relative; border-bottom: 12px solid var(--line); overflow: hidden; }
+.case-top .intro { padding-bottom: 26px; position: relative; z-index: 1; pointer-events: none; }
+.set { position: absolute; inset: 0; padding-block: 0; display: flex; justify-content: flex-end; align-items: flex-end; }
+.set .scene { width: auto; height: calc(100% - 6px); max-height: none; aspect-ratio: 480 / 420; flex: none; }
+.bench { padding-top: 40px; }
+
+/* A wall that only some ideas can pass */
+.gate { position: relative; height: 200px; border-bottom: 8px solid var(--ink); margin-bottom: 34px; overflow: hidden; }
+.gate .wall { position: absolute; left: 44%; bottom: 0; width: 46px; height: 178px; background: #fff; border: 6px solid var(--ink); display: grid; place-items: center; font: 400 2.2rem/1 var(--display); }
+.gate b { position: absolute; bottom: 8px; left: 2px; font: 400 1.2rem/1 var(--display); }
+.gate b + b { left: 56%; }
+.gate .ball { position: absolute; width: 40px; height: 40px; }
+.beam { position: absolute; z-index: 3; pointer-events: none; background: #dcff3ccc; mix-blend-mode: multiply; border-block: 7px solid var(--ink); }
+#xray > div { position: relative; }
+
+/* Headline letters on springs */
+.toy h1 i, .toy h1 b { font-style: normal; font-weight: 400; display: inline-block; }
+.toy h1 i { white-space: nowrap; }
+.toy h1 b { will-change: transform; }
+
+.sleeper { position: relative; }
+.sleeper .zz { position: absolute; left: 150px; top: -10px; font: 400 3rem/1 var(--display); color: var(--lime); }
+@media (prefers-reduced-motion: no-preference) {
+  .sleeper svg { animation: breathe 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+  @keyframes breathe { 50% { transform: scale(1.05, .95); } }
+  .zz { animation: snore 2.7s infinite both; } .zz:nth-child(2) { animation-delay: .9s; } .zz:nth-child(3) { animation-delay: 1.8s; }
+  @keyframes snore { 0% { transform: scale(.3); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(90px, -90px) rotate(20deg) scale(1.3); opacity: 0; } }
+  .tongue { animation: flick 1.7s infinite; transform-box: fill-box; transform-origin: 100% 0; }
+  @keyframes flick { 0%, 62%, 100% { transform: scaleX(0); } 70%, 78%, 90% { transform: scaleX(1); } 74%, 84% { transform: scaleX(1) rotate(12deg); } }
+  [data-beat="4"] .pip-actor svg { animation: waddle .5s infinite; }
+  [data-beat="2"] .lids, [data-beat="4"] .lids { transform: translateY(9px); }
+  .lids { transition: transform .4s; }
+}
+
 .trouble { border: 0; position: relative; }
 
 .tabs { gap: 6px 26px; }
@@ -494,9 +549,10 @@ textarea.editor:focus { box-shadow: 0 0 0 4px var(--fg), 7px 8px 0 4px var(--lin
   .walker { left: 20%; }
   .map { gap: 3px; }
   .map button { width: 32px; height: 38px; }
-  .torch { inset: auto 0 auto 0; position: relative; height: 330px; }
-  .torch svg { top: 34px; width: 210px; }
-  .lit-up p { font-size: 1.05rem; max-width: 9em; }
+  .attic { position: relative; inset: auto; height: 330px; min-height: 0; --beam: 105px; }
+  .attic ~ .intro { padding-top: 24px; }
+  .actor, .set { display: none; }
+  .visitor { width: 250px; bottom: 6vh; }
   .steps li { padding-inline: 8px 2px; font-size: 1rem; }
   .steps [aria-current]::after { width: 20px; height: 32px; top: -20px; right: 2px; border-width: 3px; }
   .says { padding-inline: 18px; }
