@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 from engine import game
-from engine.cases import BELIEFS, CASES, EXTRAS
+from engine.cases import BELIEFS, CASES, LATER
 from engine.interpreter import run, trace
 from tests.explanations import EXPLANATIONS
 from tests.programs import DISCRIMINATING, PROGRAMS
@@ -64,6 +64,8 @@ GOOD = {
     "one_indexed": ["Python counts from 0, so guests[1] is the second guest", "The first item has index 0, not 1", "Lists don't start at 1, they start at zero"],
     "sort_returns": [".sort() changes the list in place and returns None", "It doesn't return anything, the list itself gets sorted", "sort gives back None so you overwrite your list; use sorted() instead"],
     "or_distributes": ['"sun" on its own is truthy, so you must compare day on each side.', "A non-empty string counts as true, write day == 'sat' or day == 'sun'", "The second part is always true because it isn't compared with day"],
+    "digits_add": ["The quotes make them text, so + joins them together"],
+    "div_whole": ["/ always gives a decimal number, use // for a whole one"],
 }
 BAD = {
     "range_inclusive": ["range is a loop thing that counts numbers", "range includes the last number when it runs"],
@@ -74,6 +76,8 @@ BAD = {
     "one_indexed": ["the first item is number 1 in a list", "python counts from 1 so the second is 2, not 0"],
     "sort_returns": ["sort returns the sorted list to you", "the list gets put in order from small to big"],
     "or_distributes": ["it checks day against both of the values", "or means one of the two can happen"],
+    "digits_add": ["Python adds up to 5 because they are numbers"],
+    "div_whole": ["Python drops the decimal part when you divide"],
 }
 
 
@@ -174,16 +178,6 @@ def test_every_belief_can_be_made_into_a_case(i):
     assert game.mark(first, run(first, b)["output"])["matches"] == b and run(second)["ok"]
 
 
-@pytest.mark.parametrize("i,good,bad", [
-    (8, "The quotes make them text, so + joins them together", "Python adds up to 5 because they are numbers"),
-    (9, "/ always gives a decimal number, use // for a whole one", "Python drops the decimal part when you divide")])
-def test_teaching_the_extra_beliefs(i, good, bad):
-    case = f"c{list(BELIEFS).index(EXTRAS[i - 8]['belief'])}"
-    code = EXTRAS[i - 8]["post"]
-    assert game.teach(case, code, run(code)["output"], good)["learned"]
-    assert not game.teach(case, code, run(code)["output"], bad)["learned"]
-
-
 def test_class_scan_sorts_answers():
     code = "a = [1, 2]\nb = a\nb.append(3)\nprint(a)"
     r = game.scan_class(code, [["A", "[1, 2, 3]"], ["B", "[1,2]"], ["C", "[1, 2]"], ["D", "3"], ["E", " "]])
@@ -213,3 +207,22 @@ def test_real_python_refuses_what_the_interpreter_refuses():
     assert not game.probe(0, "import os\nprint(os)")["ok"]
     assert not game.probe(0, "while True: pass")["ok"]
     assert not game.probe(0, "print(__name__)")["ok"]
+
+
+@pytest.mark.parametrize("when", ["pre", "post", "later"])
+def test_each_check_catches_every_belief(when):
+    qs = game.questions(when)
+    r = game.xray(qs)
+    assert r["missed"] == [] and len(qs) == len(CASES)
+    for c, q in zip(CASES, r["questions"]):
+        assert c["belief"] in q["wrong"]
+
+
+def test_later_questions_are_new():
+    seen = [q for c in CASES for q in (c["pre"], c["post"], *c["transfer"])]
+    assert not set(LATER) & set(seen)
+
+
+def test_starters_give_nothing_away():
+    r = game.xray([c["starter"] for c in CASES])
+    assert r["caught"] == []

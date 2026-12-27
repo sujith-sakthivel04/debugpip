@@ -1,7 +1,6 @@
 """Beliefs, cases, and the before/after check. All content lives here."""
 
-# Ten beliefs a learner can accuse Pip of. Eight have a case; the last two are decoys
-# in the cases and turn up as the hidden belief in mystery mode.
+# Ten beliefs a learner can accuse Pip of. Each has a case below.
 BELIEFS = {
     "copy_assign": "b = a makes a separate copy of a list",
     "string_mutates": "Calling a method on a string changes that string",
@@ -170,26 +169,49 @@ CASES = [
         "pre": "marks = [4, 2, 9]\nmarks = marks.sort()\nprint(marks)",
         "post": 'queue = ["b", "a"]\nprint(queue.reverse())',
     },
-]
-
-# Teaching material for the two beliefs without a case, used when someone makes their own.
-EXTRAS = [
     {
-        "belief": "digits_add",
+        "belief": "digits_add", "title": "The scoreboard",
+        "intro": "Pip adds up runs typed into a scoreboard. Two small scores keep making a huge one.",
+        "starter": 'runs = "4"\nprint(runs)',
+        "hints": ["One score on its own looks fine. What does a scoreboard do with two?",
+                  "The scores are in quotes. Try + with two of them.",
+                  "Run: print(\"2\" + \"3\")"],
         "concepts": [
             (r"text|string|quot|\bstr\b|character|word|letter", "What do the quotes make those digits?"),
             (r"join|concat|glue|stick|together|side by side|next to|after|int\(|convert|combin|23", "So what does + do with two of them?")],
         "wrong": (r"(?<!not )(?<!n't )(?<!never )\b(adds?|sums?) (up )?(to 5|the numbers|them up)", "That says Python adds them as numbers. Does it?"),
         "transfer": ['a = "4"\nb = "1"\nprint(a + b)', 'print(int("4") + int("1"))'],
+        "pre": 'a = "1"\nb = "2"\nprint(a + b)',
         "post": 'x = "10"\ny = "5"\nprint(x + y)',
     },
     {
-        "belief": "div_whole",
+        "belief": "div_whole", "title": "The last pizza",
+        "intro": "Pip shares slices between friends and says it always comes out even. The friends disagree.",
+        "starter": "slices = 8\nprint(slices - 2)",
+        "hints": ["Taking slices away works. How do you share them?",
+                  "Divide with /, and pick numbers that don't share evenly.",
+                  "Run: print(7 / 2)"],
         "concepts": [
-            (r"decimal|float|fraction|point|exact|2\.5|3\.5|remainder|\.0", "What kind of number does / give?"),
-            (r"//|always|keeps?|(not|n't|never) (\w+ )?(drop|round|cut|remov|throw|lose)|gives?|returns?|whole", "And what would you write to get a whole number?")],
+            (r"decimal|float|fraction|point|exact|half|real division|2\.5|3\.5|remainder|\.0", "What kind of number does / give?"),
+            (r"//|always|keeps?|(not|n't|never) (\w+ )?(drop|round|cut|remov|throw|lose)|gives?|returns?|makes?|get|whole", "And what would you write to get a whole number?")],
         "wrong": (r"(?<!not )(?<!n't )(?<!never )\b(drops?|removes?|cuts? off|rounds?) (the |to )?(decimal|remainder|whole|down)", "That says / throws the decimal part away. Does it?"),
         "transfer": ["print(9 / 2)", "print(9 // 2)"],
+        "pre": "slices = 7\nprint(slices / 2)",
         "post": "total = 5\nprint(total / 2)",
     },
+]
+
+# Fresh questions for a week or more after the cases, in case order. They look different
+# from the earlier checks, so remembering an old answer doesn't help.
+LATER = [
+    "count = 0\nfor k in range(1, 4):\n    count += 1\nprint(count)",
+    'code = "ab"\ncode.replace("a", "z")\nprint(code)',
+    "mine = [3]\nyours = mine\nyours.append(4)\nprint(len(mine))",
+    'words = ["hi", "yo"]\nfor w in words:\n    w = w.upper()\nprint(words)',
+    'size = "small"\nif size == "large" or "huge":\n    print("big box")\nelse:\n    print("small box")',
+    "def note(n, log=[]):\n    log.append(n)\n    return len(log)\n\nnote(5)\nprint(note(6))",
+    'colours = ["red", "green", "blue"]\nprint(colours[1])',
+    "nums = [3, 1]\nnums = nums.sort()\nprint(nums)",
+    'print("7" + "1")',
+    "print(11 / 2)",
 ]

@@ -31,7 +31,7 @@ export function makeDesk({ ask, esc, $, app, draw, band, world, data, editor, pl
     world("lime");
     draw(`${band("A right answer can hide a wrong idea.", "Paste a question from your next quiz. See which wrong beliefs would still get full marks.", tabs("xray"))}
       <div class="page bench"><form id="xray" class="stack">
-        <div class="chips" role="group" aria-label="Load an example"><button type="button" data-sample="weak">A weak question</button><button type="button" data-sample="ours">This app's own check</button></div>
+        <div class="chips" role="group" aria-label="Load an example"><button type="button" data-sample="weak">A weak question</button><button type="button" data-sample="ours">A ready-made quiz</button></div>
         <div><label for="xc">Your question, as a program</label><textarea id="xc" class="editor" rows="11" spellcheck="false" autocapitalize="off">${esc(WEAK)}</textarea><p class="field-note soft">Testing a whole quiz? Put a line with --- between questions.</p></div>
         <p class="no" role="alert"></p><button class="primary">X-ray it</button></form>
         <div id="rays" aria-live="polite">${pip("open", "Go on. I bet I'd pass.")}</div></div>`);
@@ -48,24 +48,36 @@ export function makeDesk({ ask, esc, $, app, draw, band, world, data, editor, pl
       $("#rays").innerHTML = `<div class="stack"><p class="verdict"><strong>${n}</strong><span>${n ? `of ${all} wrong beliefs still get ${questions.length > 1 ? "every answer" : "the answer"} right.` : `wrong beliefs slip through. This catches all ${all}.`}</span></p>
         ${n ? `<h2>Slip through</h2><ul class="rays">${r.missed.map((id) => `<li>${ball(id)}<span>${esc(belief(id).text)}</span><button type="button" data-add="${id}" aria-label="Add a question that catches: ${esc(belief(id).text)}">Catch it</button></li>`).join("")}</ul>` : ""}
         ${r.caught.length ? `<h2>Caught</h2><ul class="rays">${r.caught.map((id) => `<li class="caught">${ball(id, "!")}<span>${esc(belief(id).text)}<small>${given(id)}</small></span></li>`).join("")}</ul>
-        <div class="row"><button type="button" id="quiz">Copy as multiple choice</button></div><p id="quiz-news" role="status"></p>` : ""}</div>`;
+        <div class="row"><button type="button" id="paper">Print it as a quiz</button><button type="button" id="quiz">Copy as multiple choice</button></div><p id="quiz-news" role="status"></p>` : ""}</div>`;
       app.querySelectorAll("[data-add]").forEach((b) => { b.onclick = () => { $("#xc").value = `${$("#xc").value.trimEnd()}\n---\n${belief(b.dataset.add).next}`; $("#xray").requestSubmit(); }; });
+      if ($("#paper")) $("#paper").onclick = () => printQuiz(r.questions);
       if ($("#quiz")) $("#quiz").onclick = () => copy(multipleChoice(r.questions), $("#quiz-news"), "Copied, with an answer key that names the belief behind each wrong option.");
       if (innerWidth <= 860) $("#rays").scrollIntoView({ block: "start" });
     };
   }
   // Every wrong option is what a real belief would print, so a wrong choice says why.
+  const LETTERS = "ABCDEFGHIJKL";
+  const quiz = (questions) => questions.filter((q) => Object.keys(q.wrong).length).map((q) => {
+    const options = new Map([[q.real, []]]);
+    for (const [id, out] of Object.entries(q.wrong)) options.set(out, [...(options.get(out) || []), belief(id).text]);
+    return { code: q.code, options: [...options].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([out, why]) => ({ out: out || "(prints nothing)", why: why.length ? `believes: ${why.join(" OR ")}` : "correct" })) };
+  });
   function multipleChoice(questions) {
-    const sheet = [], key = [];
-    questions.filter((q) => Object.keys(q.wrong).length).forEach((q, i) => {
-      const options = new Map([[q.real, null]]);
-      for (const [id, out] of Object.entries(q.wrong)) options.set(out, [...(options.get(out) || []), belief(id).text]);
-      const order = [...options].sort((a, b) => (a[0] < b[0] ? -1 : 1));
-      const show = (s) => (s || "(prints nothing)").replace(/\n/g, "\n   ");
-      sheet.push(`${i + 1}. What does this print?\n\n${q.code}\n\n${order.map(([o], k) => `${"ABCDEFGHIJK"[k]}) ${show(o)}`).join("\n")}`);
-      key.push(`${i + 1}. ${order.map(([, why], k) => `${"ABCDEFGHIJK"[k]}: ${why ? `believes ${why.join(" OR ")}` : "correct"}`).join("; ")}`);
-    });
-    return `${sheet.join("\n\n\n")}\n\n\nANSWER KEY\n${key.join("\n")}`;
+    const items = quiz(questions);
+    return `${items.map((q, i) => `${i + 1}. What does this print?\n\n${q.code}\n\n${q.options.map((o, k) => `${LETTERS[k]}) ${o.out.replace(/\n/g, "\n   ")}`).join("\n")}\n${LETTERS[q.options.length]}) Something else: ______`).join("\n\n\n")}
+\n\nANSWER KEY\n${items.map((q, i) => `${i + 1}. ${q.options.map((o, k) => `${LETTERS[k]}: ${o.why}`).join("; ")}`).join("\n")}`;
+  }
+  // On paper, for classrooms without a computer each.
+  function printQuiz(questions) {
+    const items = quiz(questions), sheet = document.createElement("div");
+    sheet.className = "sheet";
+    sheet.innerHTML = `<header><h1>What does it print?</h1><p>Name <i></i></p></header><p>Circle one answer. Then tick the box if you're sure.</p>
+      <ol>${items.map((q) => `<li><pre>${esc(q.code)}</pre><ul>${q.options.map((o, k) => `<li><b>${LETTERS[k]}</b><code>${esc(o.out)}</code></li>`).join("")}<li class="other"><b>${LETTERS[q.options.length]}</b><span>Something else:<i></i></span></li></ul><p class="tick"><i></i>I'm sure</p></li>`).join("")}</ol>
+      <section><h1>For the teacher</h1><p>Each wrong option is what one belief would print. A wrong answer that a student was sure about is the one to talk through first.</p>
+      <ol>${items.map((q) => `<li>${q.options.map((o, k) => `<p><b>${LETTERS[k]}</b> ${esc(o.why)}</p>`).join("")}</li>`).join("")}</ol></section>`;
+    document.querySelector(".sheet")?.remove();
+    document.body.append(sheet);
+    print();
   }
 
   // ---- a whole class at once -------------------------------------------

@@ -34,6 +34,8 @@ const STICKERS = [
   ["#9be3d3", '<path d="M19 48V29q0-13 13-13t13 13v19l-5-4-4 4-4-4-4 4-4-4z" fill="#fff"/><path d="M27 29v2M37 29v2M29 37q3 3 6 0"/>'],
   ["#ff9fb0", '<path d="M22 15v20h20V15M22 35l-2 14M42 35l2 14M22 42h20" /><path d="M22 28h20v8H22z" fill="#fff"/>'],
   ["#ffe08a", '<path d="M23 15h18v11q0 10-9 10t-9-10z" fill="#fff"/><path d="M23 19h-6q0 9 7 10M41 19h6q0 9-7 10M32 36v8M24 48h16l-2-4H26z"/>'],
+  ["#8fd3f4", '<rect x="14" y="19" width="36" height="22" rx="3" fill="#fff"/><path d="M32 19v22M20 26h4v9M38 26h6l-3 4q4 1 2 4t-5 1M24 41v8M40 41v8"/>'],
+  ["#ffab73", '<path d="M14 20q18-8 36 0L32 51z" fill="#fff"/><path d="M17 26q15-6 30 0"/><circle cx="28" cy="31" r="2.6"/><circle cx="36" cy="32" r="2.6"/><circle cx="32" cy="40" r="2.6"/>'],
 ];
 export const sticker = (i, earned) => `<svg class="sticker ${earned ? "earned" : ""}" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring" cx="32" cy="32" r="30"/>${earned
   ? `<circle cx="32" cy="32" r="26" fill="${STICKERS[i][0]}"/><g fill="none" stroke="${N}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${STICKERS[i][1]}</g>` : ""}</svg>`;

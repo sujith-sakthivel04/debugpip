@@ -12,7 +12,7 @@ const app = document.getElementById("app");
 let py, data, desk;
 const load = (key, start) => { try { return { ...start, ...JSON.parse(localStorage.getItem(key) || "{}") }; } catch { return start; } };
 const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } };
-const blank = () => ({ pre: null, post: null, solved: {}, mystery: {} });
+const blank = () => ({ pre: null, post: null, later: null, postAt: null, solved: {}, mystery: {} });
 let saved = load("debugpip-v1", blank());
 const prefs = load("debugpip-prefs", {});
 const save = () => store("debugpip-v1", saved);
@@ -145,7 +145,7 @@ function home() {
       <div class="hero-pip">${pip("open", "Easy. I know this one.")}</div></div></section>
     <section class="split-story" id="story"><div class="pinned"><div class="page"><h2></h2><div class="story-code" aria-hidden="true"></div>
       <div class="minds"><div class="pips"><h3>In Pip's head</h3><div></div></div><div class="pythons"><h3>In real Python</h3><div></div></div></div></div></div></section>
-    <section class="page cases-page"><h2 class="big">Eight cases. Eight wrong ideas.</h2><p class="lead">${count ? `${count} of ${total} solved.` : "Each case hides one belief. Expose it, prove it, then teach Pip the real rule."}${suggested.length ? ` Your check suggests starting with ${esc(data.cases[suggested[0]].title)}.` : ""}</p>
+    <section class="page cases-page"><h2 class="big">Ten cases. Ten wrong ideas.</h2><p class="lead">${count ? `${count} of ${total} solved.` : "Each case hides one belief. Expose it, prove it, then teach Pip the real rule."}${suggested.length ? ` Your check suggests starting with ${esc(data.cases[suggested[0]].title)}.` : ""}</p>
       <ol class="cases">${data.cases.map((c, i) => `<li><a href="#case-${i}" class="tile t${i}">${sticker(i, true)}<strong>${esc(c.title)}</strong><span>${esc(c.intro)}</span>${saved.solved[i] ? `<em class="stamp">Solved</em>${stars(starsFor(saved.solved[i]))}` : ""}</a></li>`).join("")}</ol></section>
     <section class="doors"><a href="#mystery" class="door dark"><div class="eyes" aria-hidden="true">${eyes}</div><h2 class="big">Who's there?</h2><p>Mystery Pip. A new hidden belief every day and ${MYSTERY_PROGRAMS} programs to find it.</p></a>
       <a href="#xray" class="door lime"><div class="passing" aria-hidden="true">${["#8fe3ff", "#ffa02e", "#b79bff", "#5ff0b0", "#ff8fb3", "#ffe45c", "#7fa8ff", "#ffd9e6", "#ff6f59", "#ffffff"].map((c) => `<i class="ball" style="background:${c}">?</i>`).join("")}</div><h2 class="big">Right answer. Wrong idea.</h2><p>For teachers. X-ray a quiz question to see which wrong beliefs still get full marks, or scan a whole class's answers at once.</p></a></section>
@@ -178,11 +178,36 @@ function story() {
   });
 }
 
+// ---- did it last? ----------------------------------------------------
+const DAY = 864e5, WEEK = 7;
+const daysSince = (t) => (t ? Math.floor((Date.now() - t) / DAY) : null);
+function download(name, type, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+// A calendar file, because this app has no account and no way to send a reminder.
+function remind() {
+  const day = (t) => { const d = new Date(t); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`; };
+  const at = Math.max(Date.now() + DAY, (saved.postAt ?? Date.now()) + WEEK * DAY);
+  download("debugpip-reminder.ics", "text/calendar", ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DebugPip//EN", "BEGIN:VEVENT", `UID:debugpip-${at}@debugpip`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`, `DTSTART;VALUE=DATE:${day(at)}`, `DTEND;VALUE=DATE:${day(at + DAY)}`, "SUMMARY:DebugPip: did it last?",
+    `DESCRIPTION:Ten new questions\\, in the same browser as before: ${location.origin}${location.pathname}#check-later`, "END:VEVENT", "END:VCALENDAR", ""].join("\r\n"));
+}
+const lasting = () => {
+  if (!saved.post || saved.later) return "";
+  const days = daysSince(saved.postAt), due = days === null || days >= WEEK;
+  return `<section class="last-check"><h2 class="big">${due ? "Did it last?" : "See you in a week."}</h2><p>${due ? "Ten new questions, to see whether the old beliefs crept back." : `Right after practice, anyone can look good. ${days ? `It's been ${plural(days, "day")}.` : "You finished today."} Come back after a week for ten new questions.`}</p>
+    <div class="row"><a class="button ${due ? "primary" : ""}" href="#check-later">${due ? "Take the later check" : "Take it now anyway"}</a>${due ? "" : '<button id="remind">Save a calendar reminder</button>'}</div></section>`;
+};
+
 // ---- before / after check -------------------------------------------
 function check(when) {
   const items = data.check[when];
   world("pink");
-  draw(`${band(when === "pre" ? "Before you start" : "After the cases", "Type exactly what each program prints. Don't run them anywhere; a wrong answer is useful here.")}
+  draw(`${band({ pre: "Before you start", post: "After the cases", later: "Did it last?" }[when], "Type exactly what each program prints. Don't run them anywhere; a wrong answer is useful here.")}
     <form class="page"><div class="questions">${items.map((q, i) => `<div><pre class="code">${esc(q)}</pre><label for="q${i}">This prints</label><textarea id="q${i}" rows="3" spellcheck="false" autocapitalize="off"></textarea><label class="sure"><input type="checkbox" id="s${i}"><span>I'm sure about this one</span></label></div>`).join("")}</div>
     <p class="no" role="alert"></p><button class="primary">Finish check</button></form>`);
   $("form").onsubmit = (e) => {
@@ -191,6 +216,8 @@ function check(when) {
     const empty = answers.findIndex((a) => !a.trim());
     if (empty >= 0) { $("[role=alert]").textContent = `Question ${empty + 1} is empty. Take your best guess.`; $(`#q${empty}`).focus(); return; }
     saved[when] = ask("mark_check", when, answers).map((m, i) => ({ ...m, sure: $(`#s${i}`).checked }));
+    if (when === "post") saved.postAt = Date.now();
+    if (when === "later") saved.laterDays = daysSince(saved.postAt);
     save();
     location.hash = when === "pre" ? "#ready" : "#notebook";
   };
@@ -214,7 +241,7 @@ function playCase(n, made = null, show = false) {
   const c = mystery ? { title: `${double ? "Double trouble" : "Mystery"} ${n.slice(1)}`, intro: `This Pip has ${double ? "two wrong beliefs at once" : "one wrong belief"}. You have ${limit} programs to find ${double ? "both" : "it"}, and a wrong accusation costs you one.`, starter: "a = [1, 2]\nprint(a)", hints: [] }
     : made ? { ...made, hints: [], transfer: ask("transfer", n) } : data.cases[n];
   if (!c) { location.hash = "#home"; return; }
-  const s = { step: 0, probes: [], out: new Set(), hints: 0, guess: null, tries: 0, wrong: 0, proofs: [], left: size, news: "" };
+  const s = { step: 0, probes: [], out: new Set(), hints: 0, guess: null, tries: 0, wrong: 0, proofs: [], left: size, trail: [], news: "" };
   const STEPS = mystery ? ["Probe", "Accuse"] : ["Probe", "Diagnose", "Teach", "Prove"];
   const budget = () => limit - s.probes.length - s.wrong;
 
@@ -269,6 +296,7 @@ function playCase(n, made = null, show = false) {
       s.probes.push({ code, ...r, checked: false });
       const before = s.left;
       s.left = ask("suspects", n, s.probes.map((p) => p.code));
+      s.trail.push(s.left);
       s.news = before === s.left ? "That program didn't rule any out." : `That program ruled out ${before - s.left}.`;
       sound("ask");
       book(s.probes.length - 1); lineUp(); diagnose();
@@ -314,6 +342,14 @@ function playCase(n, made = null, show = false) {
     };
   };
 
+  // How good were the experiments? Each circle is the number of ideas still standing.
+  const review = () => {
+    const cut = s.trail.map((left, i) => (s.trail[i - 1] ?? size) - left), best = cut.indexOf(Math.max(...cut)), idle = cut.filter((k) => !k).length;
+    const words = s.trail.length === 1 ? "One program was enough. That's as sharp as an experiment gets."
+      : `Program ${best + 1} did the most work: it ruled out ${cut[best]}.${idle ? ` ${idle === 1 ? "One program" : `${idle} programs`} ruled out nothing, because every idea left predicted the same output.` : ""}${double || s.left > 1 ? "" : " Next time, try to do it in one."}`;
+    return `<section class="review"><h3>Your experiments</h3><ol>${[size, ...s.trail].map((left, i) => `<li><b style="--r:${(Math.sqrt(left / size)).toFixed(2)}">${left}</b><span>${i ? `Program ${i}` : "Start"}</span></li>`).join("")}</ol><p>${words}</p></section>`;
+  };
+
   // Which of Pip's beliefs each program ruled out.
   const board = () => {
     const rows = ask("board", n, s.probes.map((p) => p.code));
@@ -332,7 +368,7 @@ function playCase(n, made = null, show = false) {
     mood(won ? "learned" : "sure", won ? "You read my mind." : "Ha! Nobody will ever know.");
     const url = `${location.origin}${location.pathname}#${double ? "double" : "mystery"}-${n.slice(1)}`;
     const brag = won ? `I worked out ${double ? "both things" : "what"} Pip gets wrong in ${plural(used, "program")}. Can you?` : "This Pip beat me. Can you work out what it gets wrong?";
-    $("#work").innerHTML = `<div class="stack"><h2>${won ? `Caught in ${plural(used, "program")}` : "Pip got away"}</h2><p>${won ? "" : "Out of programs. "}${double ? "These were the beliefs. Rub them out." : "This was the belief. Rub it out."}</p>${ids.map(rub).join("")}${double ? "" : board()}
+    $("#work").innerHTML = `<div class="stack"><h2>${won ? `Caught in ${plural(used, "program")}` : "Pip got away"}</h2><p>${won ? "" : "Out of programs. "}${double ? "These were the beliefs. Rub them out." : "This was the belief. Rub it out."}</p>${ids.map(rub).join("")}${s.probes.length ? review() : ""}${double ? "" : board()}
       <div class="row"><a class="button primary" href="#${double ? "double" : "mystery"}-${1000 + Math.floor(Math.random() * 9000)}">Another ${double ? "double" : "mystery"}</a><button id="share">Challenge a friend</button><a class="button quiet" href="#mystery">All mysteries</a></div><p id="shared" role="status"></p></div>`;
     ids.forEach(wireRub);
     $("#share").onclick = () => copy(`${brag} ${url}`, $("#shared"), "Copied. Paste it to a friend and they'll get the same Pip.");
@@ -408,7 +444,7 @@ function playCase(n, made = null, show = false) {
     const next = data.cases.findIndex((_, i) => !saved.solved[i]);
     $("#work").innerHTML = `<div class="stack"><div class="earned-now">${made ? "" : sticker(n, true)}<div><h2>Case closed</h2>${stars(starsFor(result))}</div></div>
       <p>You needed ${plural(s.probes.length, "program")} and ${plural(s.tries, "accusation")}, and predicted ${known} of ${s.proofs.length} new programs.${starsFor(result) < 3 ? " For three stars, use no hints and predict both new programs." : ""}</p>
-      <p>What you taught Pip:</p><p class="note good">${esc(s.reason)}</p>${board()}
+      <p>What you taught Pip:</p><p class="note good">${esc(s.reason)}</p>${review()}${board()}
       <div class="row">${made ? '<a class="button primary" href="#make">Make your own case</a>' : next >= 0 ? `<a class="button primary" href="#case-${next}">Open ${esc(data.cases[next].title)}</a>` : `<a class="button primary" href="${saved.pre ? "#check-post" : "#mystery"}">${saved.pre ? "Take the after check" : "Try a mystery"}</a>`}<a class="button" href="#notebook">Open your notebook</a></div></div>`;
     $(".bench").scrollIntoView({ block: "start" });
   };
@@ -464,10 +500,10 @@ function finder() {
 
 // ---- notebook: stickers, rules and results ---------------------------
 function notebook() {
-  const { pre, post, solved } = saved, total = data.cases.length, count = Object.keys(solved).length;
+  const { pre, post, later, solved } = saved, total = data.cases.length, count = Object.keys(solved).length;
   const cell = (r) => (!r ? "Not taken" : r.correct ? '<span class="ok">Right</span>' : `<span class="no">${r.matches ? "Same mistake as Pip" : "Wrong"}${r.sure ? ", and sure" : ""}</span>`);
-  const unsure = [pre, post].map((r) => (r ? r.filter((x) => x.sure && !x.correct).length : null)), rated = [pre, post].some((r) => r?.some((x) => x.sure));
-  const title = pre && post ? `${right(pre)} of ${pre.length} before, ${right(post)} of ${post.length} after` : "Your notebook";
+  const unsure = [pre, post, later].map((r) => (r ? r.filter((x) => x.sure && !x.correct).length : null)), rated = [pre, post, later].some((r) => r?.some((x) => x.sure));
+  const title = pre && post ? `${right(pre)} of ${pre.length} before, ${right(post)} of ${post.length} after${later ? `, ${right(later)} of ${later.length} later` : ""}` : "Your notebook";
   world("pink");
   draw(`${band(title, count ? `${count} of ${total} cases closed.` : "Solve a case to earn its sticker and write its rule here.",
     `<ol class="stickers">${data.cases.map((c, i) => `<li><a href="#case-${i}">${sticker(i, solved[i])}<span>${esc(c.title)}</span></a></li>`).join("")}</ol>`)}
@@ -476,22 +512,19 @@ function notebook() {
       const b = belief(ask("belief_of", i));
       return `<article><p class="struck">${esc(b.text)}</p><p class="hand">${esc(b.rule)}</p><pre class="fix">${esc(b.fix)}</pre>${solved[i].reason ? `<p class="soft">You said: ${esc(solved[i].reason)}</p>` : ""}</article>`;
     }).join("")}</div></section>` : ""}
-    <section><h2>Results</h2>${pre && post ? "" : `<p>${pre ? "Take the after check when you've solved some cases." : "Take the check before you play and again afterwards to see what changed."}</p>`}
-    ${rated ? `<p class="sure-line">Sure, but wrong: <strong>${unsure[0] ?? "not taken"}</strong> before${post ? `, <strong>${unsure[1]}</strong> after` : ""}. Being sure and wrong points to a real misconception, not a slip.</p>` : ""}
-    <div class="scroll"><table><thead><tr><th scope="col">Case</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Programs used</th><th scope="col">New programs predicted</th></tr></thead>
-    <tbody>${data.cases.map((c, i) => `<tr><th scope="row">${esc(c.title)}</th><td>${cell(pre?.[i])}</td><td>${cell(post?.[i])}</td><td>${solved[i]?.programs ?? "Not solved"}</td><td>${solved[i] ? `${solved[i].transfer} of 2` : "Not solved"}</td></tr>`).join("")}</tbody></table></div>
+    ${lasting()}<section><h2>Results</h2>${pre && post ? "" : `<p>${pre ? "Take the after check when you've solved some cases." : "Take the check before you play and again afterwards to see what changed."}</p>`}
+    ${rated ? `<p class="sure-line">Sure, but wrong: <strong>${unsure[0] ?? "not taken"}</strong> before${post ? `, <strong>${unsure[1]}</strong> after` : ""}${later ? `, <strong>${unsure[2]}</strong> later` : ""}. Being sure and wrong points to a real misconception, not a slip.</p>` : ""}
+    <div class="scroll"><table><thead><tr><th scope="col">Case</th><th scope="col">Before</th><th scope="col">After</th>${later ? `<th scope="col">${saved.laterDays ? `${plural(saved.laterDays, "day")} later` : "Later"}</th>` : ""}<th scope="col">Programs used</th><th scope="col">New programs predicted</th></tr></thead>
+    <tbody>${data.cases.map((c, i) => `<tr><th scope="row">${esc(c.title)}</th><td>${cell(pre?.[i])}</td><td>${cell(post?.[i])}</td>${later ? `<td>${cell(later[i])}</td>` : ""}<td>${solved[i]?.programs ?? "Not solved"}</td><td>${solved[i] ? `${solved[i].transfer} of 2` : "Not solved"}</td></tr>`).join("")}</tbody></table></div>
     <div class="row">${!pre && !count ? '<a class="button primary" href="#check-pre">Take the short check</a>' : pre && !post ? '<a class="button primary" href="#check-post">Take the after check</a>' : ""}<button id="csv">Download as CSV</button><button class="quiet" id="reset">Clear my results</button></div>
     <p class="soft">Results stay in this browser. Nothing is sent anywhere.</p></section></div>`);
   $("#csv").onclick = () => {
     const mark = (r) => (!r ? "" : r.correct ? "right" : r.matches ? `misconception:${r.matches}` : "wrong");
-    const rows = [["case", "before", "after", "programs", "accusations", "hints", "transfer_correct", "before_sure", "after_sure"],
-      ...data.cases.map((c, i) => [c.title, mark(pre?.[i]), mark(post?.[i]), solved[i]?.programs ?? "", solved[i]?.accusations ?? "", solved[i]?.hints ?? "", solved[i]?.transfer ?? "", pre?.[i]?.sure ?? "", post?.[i]?.sure ?? ""])];
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" }));
-    a.download = "debugpip-results.csv";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const rows = [["case", "before", "after", "programs", "accusations", "hints", "transfer_correct", "before_sure", "after_sure", "later", "later_sure", "days_later"],
+      ...data.cases.map((c, i) => [c.title, mark(pre?.[i]), mark(post?.[i]), solved[i]?.programs ?? "", solved[i]?.accusations ?? "", solved[i]?.hints ?? "", solved[i]?.transfer ?? "", pre?.[i]?.sure ?? "", post?.[i]?.sure ?? "", mark(later?.[i]), later?.[i]?.sure ?? "", later ? saved.laterDays ?? "" : ""])];
+    download("debugpip-results.csv", "text/csv", rows.map((r) => r.join(",")).join("\n"));
   };
+  if ($("#remind")) $("#remind").onclick = remind;
   let sure = false;
   $("#reset").onclick = (e) => {
     if (!sure) { sure = true; e.target.textContent = "Clear everything? Press again"; return; }
@@ -516,7 +549,7 @@ function route() {
     const made = unpack(h.slice(5), data.beliefs.length);
     if (made) playCase(`c${made.b}`, made); else { world("night"); draw(`<div class="page intro stack">${pip("puzzled", "I can't read this one.")}<h1>That link is broken.</h1><p class="lead">Part of it may have been cut off. Ask for it again, or make your own case.</p><a class="button primary" href="#make">Make a case</a></div>`); }
   }
-  else ({ xray: desk.xray, scan: desk.scan, make: desk.make, "check-pre": () => check("pre"), "check-post": () => check("post"), ready, finder, notebook, results: notebook, mystery: mysteries }[h] || home)();
+  else ({ xray: desk.xray, scan: desk.scan, make: desk.make, "check-pre": () => check("pre"), "check-post": () => check("post"), "check-later": () => (saved.post ? check("later") : (location.hash = "#notebook")), ready, finder, notebook, results: notebook, mystery: mysteries }[h] || home)();
   const section = /^(mystery|double)/.test(h) ? "#mystery" : ["finder", "xray", "scan", "make"].includes(h) ? "#xray" : ["notebook", "results"].includes(h) ? "#notebook" : "#home";
   document.querySelectorAll(".top nav a").forEach((a) => (a.getAttribute("href") === section ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   window.scrollTo(0, 0);

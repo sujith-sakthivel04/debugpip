@@ -11,7 +11,7 @@ Pip is a simulated student with one mistaken belief, such as "`b = a` makes a co
 3. **Teach.** Give a program Pip gets wrong, its real output, and the reason. If you're stuck, step inside Pip's head: Pip's memory and Python's run side by side, line by line, up to the point where they part.
 4. **Prove.** Predict two new programs yourself before Pip answers.
 
-A short check before and after the cases shows what changed. When your wrong answer is exactly what one of the beliefs would produce, the results say so. You can also mark an answer "I'm sure", because being sure and wrong points to a misconception, not a slip.
+There are ten cases, one for each belief. A short check before and after them shows what changed, and a later check, a week or more on, uses ten new questions to see whether it lasted. When your wrong answer is exactly what one of the beliefs would produce, the results say so. You can also mark an answer "I'm sure", because being sure and wrong points to a misconception, not a slip.
 
 Short on time? Open `#tour` and a case plays itself in about a minute.
 
@@ -19,7 +19,8 @@ Short on time? Open `#tour` and a case plays itself in about a minute.
 
 - **Mystery Pip:** a hidden belief, six programs, no hints. The daily mystery is the same for everyone, and each mystery has a link you can send to a friend.
 - **Double trouble:** two wrong beliefs at once. That's 55 combinations and nine programs.
-- **Notebook:** stickers for closed cases, the rules you taught Pip, and your before and after results (with a CSV download).
+- **Experiment review:** how many ideas each of your programs ruled out, and which one did the most work.
+- **Notebook:** stickers for closed cases, the rules you taught Pip, and your before, after and later results (with a CSV download and a calendar reminder for the later check).
 - **Rubbing out:** Pip is an eraser. Move over a wrong idea to rub it off and see the real rule underneath, or press "Rub it out for me".
 - The window in Pip's head shows one ball for every belief that still fits your evidence.
 - Optional sound, and a layout for phones. Animation is off if your device asks for reduced motion.
@@ -27,7 +28,7 @@ Short on time? Open `#tour` and a case plays itself in about a minute.
 ## For teachers
 
 - **Find a mistake:** paste a program and a student's wrong answer to see which belief explains it, with a line-by-line walk to where it goes wrong.
-- **X-ray a question:** paste a quiz question to see which wrong beliefs would still get it right. Add a question for each gap, then copy the quiz as multiple choice. Every wrong option is what a real belief would print, and the answer key says which.
+- **X-ray a question:** paste a quiz question to see which wrong beliefs would still get it right. Add a question for each gap, then print it as a quiz or copy it as multiple choice. A ready-made ten-question quiz catches all ten beliefs. Every wrong option is what a real belief would print, and the answer key says which.
 - **Scan a class:** paste everyone's answers to one question. Students are grouped by the belief that explains their answer, with the rule to teach and a question to ask next.
 - **Make a case:** choose a belief, write a story and send the link. The whole case is inside the link.
 
@@ -80,8 +81,19 @@ python -m pytest
 - 142 programs give the same output in the interpreter (with no belief) and in real Python.
 - 60 probe programs, six per belief, each expose their own belief, and none of the other nine gives the same answer. The mistake finder names the right belief for all 60.
 - All 45 pairs of beliefs run together, for Double trouble.
+- The before, after and later checks each catch all ten beliefs, and no later question appears earlier in the app.
 - The line-by-line walk ends with the same output as an ordinary run.
-- 93 sample explanations check the teaching step: 1 of 63 correct ones is turned away and 1 of 30 wrong ones gets through. They were written with AI help and some shaped the patterns, so real learners will see more misses.
+- 117 sample explanations check the teaching step: 1 of 81 correct ones is turned away and 1 of 36 wrong ones gets through. They were written with AI help and some shaped the patterns, so real learners will see more misses.
+
+## How often do ordinary questions notice?
+
+[CRUXEval](https://github.com/facebookresearch/cruxeval) is a public set of 800 "what does this return?" Python questions, written to test AI models. Pip can read 533 of them.
+
+- 379 of the 533 (71%) catch none of the ten beliefs. Someone holding any one of them would still answer correctly.
+- All 533 together catch only five of the ten.
+- A random quiz of ten catches 1.8 beliefs on average.
+
+These aren't classroom questions, so this shows how easily a question misses a belief, not how good school quizzes are. To repeat it, run `tests/measure_questions.py`.
 
 ## Limits
 

@@ -5,13 +5,13 @@ import itertools
 import json
 import re
 
-from .cases import BELIEFS, CASES, EXTRAS, RULES
+from .cases import BELIEFS, CASES, LATER, RULES
 from .interpreter import run, trace
 
 
 def belief_of(case):
     """What Pip believes in this case. A case is one of:
-    0 to 7    the built-in cases
+    0 to 9    the built-in cases
     "m1234"   a mystery; the same number always hides the same belief
     "d1234"   double trouble: two beliefs at once
     "c3"      a case somebody made, about belief number 3
@@ -39,7 +39,7 @@ def suspects_in(case):
 
 def lesson(case):
     """The teaching material for the belief in this case."""
-    return next(c for c in [*CASES, *EXTRAS] if c["belief"] == belief_of(case))
+    return next(c for c in CASES if c["belief"] == belief_of(case))
 
 
 def norm(text):
@@ -65,7 +65,7 @@ def real_python(code):
     return ours
 
 
-_next = {c["belief"]: c["post"] for c in [*CASES, *EXTRAS]}
+_next = {c["belief"]: c["post"] for c in CASES}
 
 
 def transfer(case):
@@ -73,12 +73,17 @@ def transfer(case):
     return lesson(case)["transfer"]
 
 
+def questions(when):
+    """The check before the cases, after them, or a week or more later."""
+    return LATER if when == "later" else [c[when] for c in CASES]
+
+
 def content():
     """Everything the page needs to draw itself. Beliefs behind cases are not included."""
     return {
         "beliefs": [{"id": k, "text": v, "rule": RULES[k][0], "fix": RULES[k][1], "next": _next[k]} for k, v in BELIEFS.items()],
         "cases": [{k: c[k] for k in ("title", "intro", "starter", "hints", "transfer")} for c in CASES],
-        "check": {when: [c[when] for c in CASES] for when in ("pre", "post")},
+        "check": {when: questions(when) for when in ("pre", "post", "later")},
     }
 
 
@@ -239,7 +244,7 @@ def walk(code, belief):
 
 
 def mark_check(when, answers):
-    return [mark(c[when], a) for c, a in zip(CASES, answers)]
+    return [mark(q, a) for q, a in zip(questions(when), answers)]
 
 
 def call(name, args_json):
