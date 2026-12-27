@@ -26,8 +26,8 @@ export const toyHtml = (actions) => `<section class="toy">
   ${IDEAS.map(([id, code, wrong, , color]) => `<button class="idea" data-idea="${id}" style="--c:${color}"><code>${code.replace(/"/g, "&quot;")}</code><span>${wrong}</span></button>`).join("")}</section>`;
 
 export function toy(root, { sound }) {
-  const pipBox = root.querySelector(".toy-pip"), svg = pipBox.querySelector("svg"), says = pipBox.querySelector(".says"), news = root.querySelector("#toy-news"), auto = root.querySelector("#rub-one");
-  const still = calm();
+  const pipBox = root.querySelector(".toy-pip"), says = pipBox.querySelector(".says"), news = root.querySelector("#toy-news"), auto = root.querySelector("#rub-one");
+  const still = calm(), drawing = () => pipBox.querySelector("svg"); // Pip is redrawn once every idea is gone.
   let w = 0, h = 0, r = 0, pipAt, words, held = null, done = 0, before = 0, awake = true;
   const balls = [...root.querySelectorAll(".idea")].map((el, i) => ({ el, i, x: 0, y: 0, vx: 0, vy: 0, turn: 0, rubbed: 0, wait: i * .13, out: false, goal: null }));
 
@@ -54,7 +54,7 @@ export function toy(root, { sound }) {
   const measure = () => {
     w = root.clientWidth; h = root.clientHeight;
     r = balls[0].el.offsetWidth / 2;
-    const a = root.getBoundingClientRect(), b = svg.getBoundingClientRect();
+    const a = root.getBoundingClientRect(), b = drawing().getBoundingClientRect();
     pipAt = { middle: b.left - a.left + b.width / 2, left: b.left - a.left + b.width * .19, right: b.left - a.left + b.width * .81, top: b.top - a.top + b.height * .1 };
     const lead = news.getBoundingClientRect(), row = [...root.querySelectorAll(".toy-words .row > *")].map((e) => e.getBoundingClientRect());
     words = { top: lead.top - a.top, right: Math.max(...row.map((q) => q.right)) - a.left + 8, bottom: Math.max(...row.map((q) => q.bottom)) - a.top + 6 };
@@ -65,7 +65,7 @@ export function toy(root, { sound }) {
   const onPip = (b, slack = 0) => b.x > pipAt.left - slack && b.x < pipAt.right + slack && b.y > pipAt.top - slack;
   const talk = (text, squash = true) => {
     says.textContent = text;
-    if (!still && squash) svg.animate([{ transform: "scale(1.09, .9)" }, { transform: "scale(.95, 1.07)" }, { transform: "none" }], { duration: 420, easing: "ease-out" });
+    if (!still && squash) drawing().animate([{ transform: "scale(1.09, .9)" }, { transform: "scale(.95, 1.07)" }, { transform: "none" }], { duration: 420, easing: "ease-out" });
   };
 
   const erase = (b) => {
@@ -79,7 +79,7 @@ export function toy(root, { sound }) {
     talk(SAYS[done - 1]);
     news.textContent = all ? "That's all ten. In each case below, Pip believes just one of them, and you have to prove which." : `${code} ${truth}. ${done} of ${balls.length} rubbed out.`;
     sound(all ? "solved" : "proven");
-    if (all) { auto.remove(); burst(pipBox); svg.outerHTML = body("learned"); }
+    if (all) { auto.remove(); burst(pipBox); drawing().outerHTML = body("learned"); }
     else if (!still) { const a = root.getBoundingClientRect(); crumble(a.left + b.x, a.top + b.y, 14); }
   };
 
@@ -189,7 +189,7 @@ export function toy(root, { sound }) {
     b.goal = { x: pipAt.middle, y: pipAt.top + (h - pipAt.top) * .45 };
   };
   auto.onclick = () => { const next = balls.find((b) => !b.gone && !b.goal); if (next) rub(next); };
-  svg.addEventListener("click", () => talk(done ? "Rub another one on me." : "Everything I know is right."));
+  pipBox.addEventListener("click", () => talk(done ? "Rub another one on me." : "Everything I know is right."));
 
   start();
   document.fonts.ready.then(() => { if (root.isConnected) settle(); });

@@ -17,7 +17,7 @@ Short on time? Open `#tour` and a case plays itself in about a minute.
 
 ## Also in the app
 
-- **Pull Pip:** the small Pip hanging at the top right brings down a blind with every feature on it.
+- **Pull Pip:** Pip hangs on elastic at the top right. Pull, and a map rolls down with every feature on it.
 - **Two heads:** drop any of the ten beliefs into Pip's head, write any program, and run it in Pip's head and in real Python side by side.
 - **Real Python** is a snake that leans in with its answer when you check one of Pip's.
 - **Mystery Pip:** a hidden belief, six programs, no hints. The daily mystery is the same for everyone, and each has a four-digit number. Dial a friend's number on the lock to get the same Pip. A line-up shows which of the ten beliefs you've caught so far.
@@ -73,8 +73,9 @@ So Pip is wrong consistently, and predictions, diagnoses and marking are all com
 | `sw.js` | Offline use |
 | `toy.js` | The front page: ideas to throw and rub out |
 | `street.js` | The street of cases |
-| `hang.js` | The menu on its string, and the blind with every feature |
+| `hang.js` | The pencil-case header with its zip, and the map Pip pulls down |
 | `rooms.js`, `rooms.css`, `props.js` | The desk, line-up, lock, two heads, notebook and floor, with their styles and drawings |
+| `school.css` | The header, the map, and the school surface under each page |
 | `front.js` | Front page data, made by `tests/make_front.py`, so the page opens before Python has downloaded |
 | `art.js` | Drawings and sound |
 | `stage.js` | Rubbing out, the window in Pip's head, stamps, the torch, page wipes |

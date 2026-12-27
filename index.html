@@ -13,19 +13,21 @@
 <link rel="preload" href="fonts/patrick-hand.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rooms.css">
+<link rel="stylesheet" href="school.css">
 </head>
 <body>
 <header class="top"><div>
   <a class="brand" href="#home" aria-label="DebugPip, front page"><i>D</i><i>e</i><i>b</i><i>u</i><i>g</i><i>P</i><i>i</i><i>p</i></a>
   <nav aria-label="Main">
-    <svg class="rope" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3Q50 23 100 3" vector-effect="non-scaling-stroke"/></svg>
-    <a href="#home"><span>Cases</span></a>
-    <a href="#mystery"><span>Mystery</span></a>
-    <a href="#teachers"><span>For teachers</span></a>
-    <a href="#notebook"><span>Notebook</span></a>
+    <a class="t-pencil" href="#home"><span>Cases</span></a>
+    <a class="t-torch" href="#mystery"><span>Mystery</span></a>
+    <a class="t-ruler" href="#teachers"><span><i>For </i><u>teachers</u></span></a>
+    <a class="t-book" href="#notebook"><span>Notebook</span></a>
   </nav>
   <button id="sound" class="horn" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 15L18 14L34 3V41L18 30L4 30Z"/><path class="wave" d="M42 14q7 8 0 16M50 8q13 14 0 28"/><path class="off" d="M43 15L58 30M58 15L43 30"/></svg></button>
-  </div><button class="cord" aria-haspopup="dialog" aria-label="Pull for everything you can do here"></button></header>
+  </div>
+  <div class="zip" aria-hidden="true"><i class="track"><i class="gap"></i></i><i class="slider"></i></div>
+  <button class="cord" aria-haspopup="dialog" aria-label="Pull down the map of everything you can do here"></button></header>
 <main id="app" tabindex="-1"></main>
 <noscript>DebugPip runs Python inside your browser, so it needs JavaScript turned on.</noscript>
 <footer class="floor" id="floor"></footer>

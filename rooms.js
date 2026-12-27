@@ -97,7 +97,7 @@ export function makeRooms({ ask, esc, $, app, draw, band, world, data, plural, s
   }
 
   // ---- mystery: one Pip becomes two ----------------------------------
-  const twiceHtml = (programs) => `<section class="twice"><div class="held"><div class="pair" aria-hidden="true"><div>${body("open")}<i class="ball" style="background:#8fe3ff">?</i></div><div>${body("sure")}<i class="ball" style="background:#ffa02e">?</i></div></div>
+  const twiceHtml = (programs) => `<section class="twice"><div class="stay"><div class="pair" aria-hidden="true"><div>${body("open")}<i class="ball" style="background:#8fe3ff">?</i></div><div>${body("sure")}<i class="ball" style="background:#ffa02e">?</i></div></div>
       <div class="page"><h2 class="big">Double trouble</h2><p class="lead">Two wrong beliefs in the same head. That's 55 combinations, and you have ${programs} programs. Solve a few cases first.</p><a class="button primary" href="#double-${1000 + Math.floor(Math.random() * 9000)}">Take on two at once</a></div></div></section>`;
   function twice() {
     const [a, b] = $(".pair").children;
@@ -112,7 +112,7 @@ export function makeRooms({ ask, esc, $, app, draw, band, world, data, plural, s
     const group = new Map([...r.right.map((s) => [s.name, 0]), ...r.groups[0].students.map((s) => [s.name, 1]), ...r.unknown.map((s) => [s.name, 2])]), many = r.groups[0].students.length, wrong = answers.length - r.right.length, id = r.groups[0].beliefs[0];
     draw(`<section class="desk-room"><div class="page"><h1>A wrong answer is a clue.</h1><p class="lead">Five things on this desk tell you what a student was thinking. Pick one up.</p></div>
       <ul class="desk">${TOOLS.map(([h, t, about]) => `<li><a href="#${h}">${PROPS[h]}<b>${t}</b><span>${about}</span></a></li>`).join("")}</ul></section>
-      <section class="class-sort"><div class="held"><div class="page"><h2 class="big" role="status"></h2><pre class="code">${esc(code)}</pre></div>
+      <section class="class-sort"><div class="stay"><div class="page"><h2 class="big" role="status"></h2><pre class="code">${esc(code)}</pre></div>
         <div class="floor-plan" aria-hidden="true">${answers.map(([name, a], i) => `<div class="kid g${group.get(name)}"><q>${esc(a)}</q>${body(group.get(name) ? "sure" : "learned")}<small>${esc(name)}</small></div>`).join("")}
           ${["Right", esc(belief(id).text), "Other"].map((t, g) => `<p class="group g${g}">${t}</p>`).join("")}</div>
         <p class="after"><a class="button primary" href="#scan">Scan your own class</a></p></div></section>`);
@@ -247,7 +247,7 @@ export function makeRooms({ ask, esc, $, app, draw, band, world, data, plural, s
     const b = data.beliefs[turn % data.beliefs.length];
     root.innerHTML = `<div class="page"><h2>One more before you go. True or not?</h2><div class="rub last-rub"><div class="truth"><p class="hand">${esc(b.rule)}</p></div></div>
       <div class="row"><button class="quiet" id="floor-rub">Rub it out for me</button><button id="floor-next" hidden>Another one</button></div>
-      <div class="ground-line"><p>No account, no AI model, nothing sent anywhere. After the first visit it works without internet.</p><button id="floor-pull">See everything you can do</button></div></div><div class="peek" aria-hidden="true">${body("sure")}</div>`;
+      <div class="ground-line"><p>No account, no AI model, nothing sent anywhere. After the first visit it works without internet.</p><button id="floor-pull">See everything you can do</button></div></div><i class="sticks" aria-hidden="true"></i><div class="peek" aria-hidden="true">${body("sure")}</div>`;
     const go = (s) => root.querySelector(s), paint = slab(b.text, { font: "Bagel Fat One", size: .5, lines: true, color: "#ff8fb3" });
     const { auto } = rubOut(go(".last-rub"), paint, { sound: () => false, done: () => {
       gone++; sound("proven");

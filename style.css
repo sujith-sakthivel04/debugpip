@@ -330,12 +330,11 @@ textarea.editor:focus { box-shadow: 0 0 0 4px var(--fg), 7px 8px 0 4px var(--lin
 .slam.bad { background: var(--pink); outline-color: var(--pink); }
 
 /* The front page: Pip and ten ideas */
-.toy { position: relative; min-height: max(560px, calc(100svh - 68px)); overflow: hidden; border-bottom: 12px solid var(--ink); user-select: none; -webkit-user-select: none; }
+.toy { position: relative; min-height: max(560px, calc(100svh - var(--bar))); overflow: clip; border-bottom: 12px solid var(--ink); user-select: none; -webkit-user-select: none; }
 .toy-words { position: relative; z-index: 3; padding: 2vh max(3.4vw, 18px) 2vh max(3.4vw, 18px, calc((100vw - 1560px) / 2 + 3.4vw)); width: fit-content; max-width: 100%; pointer-events: none; }
 .toy-words .row > * { pointer-events: auto; }
 /* When the pile is high, ideas slide behind the buttons, never over them. */
 .toy-words .row { position: relative; z-index: 1; }
-.toy-words .quiet { background: var(--bg, #2a22dd); box-shadow: 0 0 0 6px var(--bg, #2a22dd); }
 .toy h1 { font-size: clamp(3rem, min(9.4vw, 17vh), 10.5rem); line-height: .86; max-width: 7.3em; text-wrap: wrap; letter-spacing: -.03em; }
 .toy h1 span { color: var(--lime); display: block; }
 .toy .lead { margin-block: 20px 16px; max-width: 27em; min-height: 2.7em; font-weight: 600; }
@@ -399,7 +398,7 @@ textarea.editor:focus { box-shadow: 0 0 0 4px var(--fg), 7px 8px 0 4px var(--lin
 .still .map { position: sticky; width: 100vw; margin-top: calc(100svh - 54px); bottom: auto; }
 
 /* The attic: a dark room, a torch, and Pip hiding in it. Words keep their own side of the room. */
-.attic { position: absolute; inset: 0 0 auto 46%; height: calc(100svh - 68px); min-height: 520px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.attic { position: absolute; inset: 0 0 auto 46%; height: calc(100svh - var(--bar)); min-height: 520px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .attic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .attic text { font: 400 25px "Patrick Hand", cursive; text-anchor: middle; fill: var(--ink); }
 .lit { position: absolute; inset: 0; -webkit-mask-image: radial-gradient(circle calc(var(--beam, 23vh)) at var(--x) var(--y), #000 74%, #0008 76%, #0008 97%, transparent 100%); mask-image: radial-gradient(circle calc(var(--beam, 23vh)) at var(--x) var(--y), #000 74%, #0008 76%, #0008 97%, transparent 100%); }
@@ -445,7 +444,6 @@ main { position: relative; }
 /* Headline letters on springs */
 .toy h1 i, .toy h1 b { font-style: normal; font-weight: 400; display: inline-block; }
 .toy h1 i { white-space: nowrap; }
-.toy h1 b { will-change: transform; }
 
 .sleeper { position: relative; }
 .sleeper .zz { position: absolute; left: 150px; top: -10px; font: 400 3rem/1 var(--display); color: var(--lime); }
@@ -501,7 +499,7 @@ main { position: relative; }
   @keyframes hop { 40% { transform: translateY(-22px); } }
 }
 @media (max-width: 860px) {
-  .toy { min-height: max(700px, calc(100svh - 104px)); }
+  .toy { min-height: max(700px, calc(100svh - var(--bar))); }
   .toy.still { min-height: 960px; }
   .toy .lead { margin-block: 12px 10px; }
   .toy .row { gap: 10px 14px; }
@@ -571,7 +569,7 @@ main { position: relative; }
 @media (max-height: 500px) and (orientation: landscape) {
   .top { position: static; }
   .bench { scroll-margin-top: 12px; }
-  .toy, .toy.still { min-height: max(370px, calc(100svh - 60px)); }
+  .toy, .toy.still { min-height: max(370px, calc(100svh - var(--bar))); }
   .toy h1 { font-size: clamp(2.4rem, 14svh, 3.6rem); }
   .toy .lead { margin-block: 10px 6px; min-height: 1.4em; }
   .toy .row { gap: 8px 12px; }

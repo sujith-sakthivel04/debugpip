@@ -1,0 +1,169 @@
+/* The classroom: a pencil-case header, a pull-down map, and a school surface under every page. */
+:root { --bar: 112px; --wood: #c9793f; --wood-dark: #8d4a22; }
+
+/* ---- the pencil case ---- */
+.top { background: none; }
+.top::before { content: ""; position: absolute; inset: 0 0 8px; background: var(--bg); transition: background-color .5s var(--out); }
+.top > div:first-child { position: relative; max-width: 1560px; height: calc(var(--bar) - 16px); margin-inline: auto; padding: 0 calc(max(3.4vw, 18px) + 92px) 0 max(3.4vw, 18px); display: flex; align-items: center; justify-content: space-between; gap: 0 26px; overflow: clip; overflow-clip-margin: 0; }
+.brand { display: flex; text-decoration: none; font: 400 clamp(1.9rem, 2.75vw, 2.6rem)/1 var(--display); color: var(--ink); flex: none; }
+.brand i { font-style: normal; display: block; padding: 6px 5px 8px; margin-right: -3px; background: #fff; clip-path: polygon(6% 0, 100% 7%, 93% 100%, 0 92%); transform: rotate(-4deg); transition: transform .3s var(--snap); }
+.brand i:nth-child(even) { transform: translateY(4px) rotate(4deg); clip-path: polygon(0 8%, 95% 0, 100% 92%, 7% 100%); }
+.brand i:nth-child(3n + 1) { background: #ffe45c; } .brand i:nth-child(3n + 2) { background: #ff8fb3; } .brand i:nth-child(5) { background: #5ff0b0; }
+.brand:hover i { transform: translateY(-5px) rotate(6deg); } .brand:hover i:nth-child(even) { transform: translateY(6px) rotate(-6deg); }
+
+/* Four things you'd find in one. The one you're using is pulled out. */
+.top nav { display: flex; align-self: stretch; align-items: flex-end; gap: clamp(8px, 1.3vw, 22px); }
+.top nav a { --h: 58px; position: relative; display: block; margin-bottom: 1px; text-decoration: none; color: var(--ink); font: 400 clamp(1.15rem, 1.9vw, 1.75rem)/1 var(--display); white-space: nowrap; transform-origin: 50% 100%; }
+.top nav span { position: relative; display: flex; align-items: center; height: var(--h); padding: 0 16px 3px; transition: translate .35s var(--snap); }
+.top nav span i { font-style: normal; white-space: pre; } .top nav u { display: inline-block; text-decoration: none; }
+.top nav a:hover span { translate: 0 -7px; }
+.top nav [aria-current] span { translate: 0 -14px; }
+.top nav a:focus-visible { outline-offset: 0; }
+/* a pencil, with Pip's cousin on the end */
+.top .t-pencil span { padding: 0 44px 3px 40px; background: linear-gradient(90deg, #ff8fb3 0 17px, var(--ink) 17px 20px, #d3d6e4 20px 24px, #9a9fb8 24px 26px, #d3d6e4 26px 30px, var(--ink) 30px 33px, transparent 33px), linear-gradient(#ffe88a 0 26%, #ffc928 26% 74%, #e59f12 74%); clip-path: polygon(0 12%, 2% 4%, calc(100% - 36px) 4%, 100% 50%, calc(100% - 36px) 96%, 2% 96%, 0 88%); }
+.top .t-pencil span::after { content: ""; position: absolute; right: 0; top: 4%; bottom: 4%; width: 36px; background: linear-gradient(90deg, #ffe0b8 0 23px, var(--ink) 23px); }
+/* a torch, whose light is on when you're there */
+.top .t-torch span { padding: 0 52px 3px 20px; color: #fff; background: linear-gradient(#8a83ff 0 22%, #4b43ff 22% 76%, #2f27c4 76%); clip-path: polygon(0 16%, calc(100% - 42px) 16%, calc(100% - 24px) 0, 100% 0, 100% 100%, calc(100% - 24px) 100%, calc(100% - 42px) 84%, 0 84%); }
+.top .t-torch span::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 24px; background: linear-gradient(90deg, var(--ink) 0 4px, #ffa02e 4px 17px, #fff6c9 17px); }
+.t-torch::after { content: ""; position: absolute; z-index: -1; left: calc(100% - 3px); top: -34px; width: 110px; height: 88px; background: linear-gradient(90deg, #fff27acc, #fff27a00); clip-path: polygon(0 30%, 100% 0, 100% 100%, 0 70%); opacity: 0; transition: opacity .3s; }
+.t-torch:hover::after, .t-torch[aria-current]::after { opacity: 1; }
+[data-world="lime"] .t-torch::after { background: linear-gradient(90deg, #fff, #fff0); }
+/* a ruler */
+.top .t-ruler span { padding: 11px 20px 0; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 40px) 8px 0 / 100% 17px no-repeat, repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 8px) 8px 0 / 100% 10px no-repeat, linear-gradient(#a8ebff 0 78%, #5fc4e6 78%); clip-path: polygon(0 0, 100% 3%, 99.4% 100%, .6% 97%); }
+/* an exercise book on a spiral */
+.top .t-book span { padding: 0 20px 2px 42px; background: linear-gradient(90deg, #d63d72 0 26px, var(--ink) 26px 29px, transparent 29px), repeating-linear-gradient(#fff 0 11px, #a9c4ff 11px 13px); clip-path: polygon(0 3%, 100% 0, 98.8% 100%, .8% 98%); }
+.top .t-book span::after { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 13px; background: radial-gradient(circle, var(--ink) 0 3.6px, #fff 4px 5.6px, transparent 6px) 0 0 / 13px 13px; }
+
+.horn { flex: none; padding: 4px; min-height: 44px; width: 74px; color: inherit; margin-left: auto; margin-right: 6px; }
+.horn::before, .horn::after, .cord::before, .cord::after, .drum::before, .rail::after { display: none; }
+.horn svg { display: block; width: 64px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.horn path:first-child { fill: var(--pink); stroke: var(--ink); }
+.horn .wave { display: none; } .horn[aria-pressed="true"] .wave { display: block; } .horn[aria-pressed="true"] .off { display: none; }
+
+/* The zip runs along the bottom of the case and opens as you read down the page. */
+.track { position: absolute; inset: 0; overflow: hidden; }
+.zip { position: relative; height: 16px; background: repeating-linear-gradient(90deg, #fff 0 5px, transparent 5px 10px) 0 5px / 100% 6px no-repeat, linear-gradient(var(--ink), var(--ink)); }
+.gap { position: absolute; left: 0; top: 0; height: 100%; width: 100%; will-change: transform; clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 50%, calc(100% - 34px) 100%, 0 100%); background: repeating-linear-gradient(90deg, #fff 0 5px, var(--ink) 5px 10px) 0 0 / 100% 4px no-repeat, repeating-linear-gradient(90deg, #fff 0 5px, var(--ink) 5px 10px) 5px 100% / 100% 4px no-repeat, var(--pink); }
+.slider { position: absolute; left: -23px; top: -9px; width: 46px; height: 34px; will-change: transform; cursor: ew-resize; touch-action: none; }
+.slider::before { content: ""; position: absolute; left: 3px; top: 5px; width: 24px; height: 24px; background: #ffa02e; border: 4px solid var(--ink); clip-path: polygon(0 20%, 100% 0, 100% 100%, 0 80%); }
+.slider::after { content: ""; position: absolute; left: 20px; top: 9px; width: 25px; height: 15px; background: #ffe45c; border: 4px solid var(--ink); border-radius: 9px; transform-origin: 0 50%; rotate: 14deg; }
+
+/* ---- the Pip you pull ---- */
+.cord, .cord:hover, .cord:active { position: absolute; z-index: 4; right: max(10px, calc(3.4vw - 14px)); top: 0; width: 78px; min-height: 0; padding: 0; color: inherit; transform: none; transform-origin: 50% 0; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.cord.grabbed { cursor: grabbing; }
+.cord .string { display: block; width: 5px; height: calc(12px + var(--pull, 0px)); margin: 0 auto -8px; background: var(--fg); }
+.cord:not(.grabbed) .string { transition: height .6s cubic-bezier(.2, 2.1, .4, 1); }
+.cord svg { display: block; width: 100%; overflow: visible; pointer-events: none; }
+.cord .sleeve { fill: #4b43ff; } .cord .outline { stroke: var(--ink) !important; stroke-width: 5; } .cord .arm { stroke: var(--pink); }
+.cord b { position: absolute; right: calc(100% + 2px); top: 34px; width: max-content; font: 400 1.35rem/1 "Patrick Hand", cursive; rotate: -8deg; pointer-events: none; display: none; }
+.cord b::after { content: ""; position: absolute; left: 30%; top: 105%; width: 34px; height: 14px; border: solid currentColor; border-width: 0 0 3px 3px; border-radius: 0 0 0 20px; }
+.cord:hover:not(.grabbed) svg { animation: tug .5s ease-in-out infinite alternate; }
+@keyframes tug { to { transform: translateY(6px); } }
+@media (min-width: 1500px) { .cord b { display: block; } .top > div:first-child { padding-right: calc(max(3.4vw, 18px) + 150px); } }
+.hem { position: absolute; z-index: 3; inset: 0 0 auto; height: var(--pull, 0px); overflow: hidden; background: #7fd8f5; border-bottom: 0 solid var(--wood-dark); box-shadow: inset 0 -14px var(--wood), inset 0 -18px var(--ink); pointer-events: none; }
+.hem:not(.grabbed) { transition: height .3s ease-in; }
+
+/* ---- the pull-down map ---- */
+.blind .sheet-of { background: radial-gradient(ellipse 26px 9px at 50% 100%, transparent 62%, #ffffff66 64% 80%, transparent 82%) 0 0 / 120px 74px, linear-gradient(90deg, #ffffff40 2px, transparent 2px) 50% 0 / 220px 100%, linear-gradient(#ffffff40 2px, transparent 2px) 0 50% / 100% 220px, #7fd8f5; }
+.sheet-of .big { font-size: clamp(2.2rem, 4.2vw, 4rem); }
+.cords { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2.6vw; margin-top: 2vh; align-items: stretch; }
+.cords section { position: relative; padding: 34px 9% 44px; } .cords section:nth-child(2) { margin-top: 3vh; } .cords section:nth-child(3) { margin-bottom: 7vh; }
+.land { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cords h3 { position: relative; font: 400 clamp(1.7rem, 2.6vw, 2.5rem)/1 var(--display); text-align: center; }
+.cords ul { position: relative; list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+.trail { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Each place is a flag on a pole, left and right of the trail. */
+.cords li { position: relative; width: 84%; transform-origin: 6px 100%; } .cords li:nth-of-type(even) { justify-self: end; }
+.cords li::before { content: ""; position: absolute; left: 0; top: -3px; bottom: -9px; width: 7px; background: var(--ink); border-radius: 4px; }
+.cords li::after { content: ""; position: absolute; left: -9px; bottom: -13px; width: 25px; height: 9px; border-radius: 50%; background: var(--ink); }
+.cords a { position: relative; z-index: 1; display: block; margin-left: 7px; padding: 8px 40px 10px 14px; text-decoration: none; line-height: 1.2; background: var(--c); clip-path: polygon(0 0, 100% 5%, calc(100% - 22px) 50%, 100% 95%, 0 100%); transition: scale .25s var(--snap); transform-origin: 0 50%; }
+.cords a:hover, .cords a:focus-visible { scale: 1.07; background: var(--ink); color: #fff; outline: none; }
+.cords a b { display: block; font: 400 clamp(1.1rem, 1.45vw, 1.4rem)/1.1 var(--display); } .cords a span { font-size: 1rem; }
+.compass { position: absolute; right: max(3.4vw, 18px); top: 1.4vh; width: clamp(84px, 9vw, 132px); rotate: 12deg; }
+.blind .rail { color: #fff; } .blind .rail::before { background: linear-gradient(var(--ink) 0 5px, #e09a5e 5px 14px, var(--wood) 14px 38px, var(--wood-dark) 38px); } .blind .rail:focus-visible { outline-offset: -6px; }
+
+/* ---- what each page is printed on ---- */
+body { background-repeat: repeat; background-position: 50% 0; }
+/* investigating: blueprint squares */
+[data-world="blue"] body { background-image: linear-gradient(#ffffff1f 2px, transparent 2px), linear-gradient(90deg, #ffffff1f 2px, transparent 2px), linear-gradient(#ffffff0f 1px, transparent 1px), linear-gradient(90deg, #ffffff0f 1px, transparent 1px); background-size: 140px 140px, 140px 140px, 28px 28px, 28px 28px; }
+/* inside a head: a blackboard that was never wiped properly */
+[data-world="night"] body, .class-sort .stay, .floor, .vault { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='620' fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cg stroke-width='58' opacity='.028'%3E%3Cpath d='M-20 90Q200 30 420 110T930 60M40 330Q300 250 520 350T940 300M-30 560Q260 480 470 560T920 520'/%3E%3C/g%3E%3Cg stroke-width='4' opacity='.085'%3E%3Cpath d='M70 190h120M90 170v40M130 160v60M170 172v36M640 170q30-50 60 0t60 0 60 0M330 230l60-60 60 60zM390 170v60M700 430a44 44 0 1 0 .1 0M700 452v22h20M120 420q-26 0-26 30t26 30M250 420q26 0 26 30t-26 30M160 470l10-12M210 470l10-12M430 470h90M500 452l22 18-22 18M540 440h54v60h-54z'/%3E%3C/g%3E%3C/svg%3E"); background-size: 900px 620px; }
+/* the teacher's desk: a cutting mat */
+[data-world="lime"] body { background-image: linear-gradient(#7f930030 2px, transparent 2px), linear-gradient(90deg, #7f930030 2px, transparent 2px), linear-gradient(#7f930020 1px, transparent 1px), linear-gradient(90deg, #7f930020 1px, transparent 1px); background-size: 200px 200px, 200px 200px, 40px 40px, 40px 40px; }
+/* your own work: a ruled exercise book */
+[data-world="pink"] body { background-image: linear-gradient(90deg, transparent max(1.5vw, 8px), #e0386f max(1.5vw, 8px) calc(max(1.5vw, 8px) + 3px), transparent 0), linear-gradient(#b04a7433 2px, transparent 2px); background-size: 100% 100%, 100% 42px; background-repeat: no-repeat, repeat; }
+
+/* A line under the title, drawn as you arrive. */
+.swash { display: block; width: min(100%, 520px); height: 22px; margin-top: 8px; overflow: visible; } .swash path { fill: none; stroke: var(--pink); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: ink .8s .35s var(--out) backwards; }
+[data-world="pink"] .swash path, [data-world="lime"] .swash path { stroke: #e0386f; }
+@keyframes ink { from { stroke-dashoffset: 1; } }
+
+/* ---- marks in red pen ---- */
+.graded { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 34px; } .grade { display: inline-grid; justify-items: center; font-size: clamp(1.5rem, 2.4vw, 2.1rem); line-height: 1; letter-spacing: 0; }
+.grade b { position: relative; display: block; padding: 24px 30px 26px; font: 400 clamp(3rem, 6vw, 5.4rem)/.9 "Patrick Hand", cursive; color: #b00f3f; rotate: -5deg; } .grade:nth-child(even) b { rotate: 4deg; }
+.grade svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .grade path { fill: none; stroke: #b00f3f; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; animation: ink .9s .3s var(--out) backwards; } .grade:nth-child(2) path { animation-delay: .8s; } .grade:nth-child(3) path { animation-delay: 1.3s; }
+
+/* ---- forms are paper and tape ---- */
+main label[for] { width: fit-content; max-width: 100%; position: relative; z-index: 1; margin: 0 0 -9px 14px; padding: 5px 18px 7px; color: var(--ink); background: #ffe79ae8; font: 400 1.4rem/1.1 "Patrick Hand", cursive; rotate: -1.4deg; clip-path: polygon(0 0, 3px 18%, 0 34%, 4px 52%, 0 70%, 3px 86%, 0 100%, 100% 100%, calc(100% - 4px) 84%, 100% 66%, calc(100% - 3px) 48%, 100% 32%, calc(100% - 4px) 16%, 100% 0); }
+main div:nth-of-type(even) > label[for] { background: #ffc0d6ea; rotate: 1deg; } .questions label[for] { margin-top: 18px; }
+main label[for] + textarea, main label[for] + input { margin-top: 0; }
+main textarea:not(.editor):not(.belief *) { color: var(--ink); border-radius: 2px; box-shadow: 6px 7px 0 var(--line); background: linear-gradient(90deg, transparent 13px, #ff8fb3 13px 15px, transparent 15px), repeating-linear-gradient(#fff 0 30px, #b9cfff 30px 32px); background-attachment: local; line-height: 32px; padding: 14px 16px 10px 28px; font: 400 1.35rem/32px "Patrick Hand", cursive; }
+main textarea:not(.editor)::placeholder { color: #5a5480; } main textarea.editor { padding-top: 24px; }
+main input:not([type]) { color: var(--ink); background: linear-gradient(#fff 0 84%, #b9cfff 84% 88%, #fff 88%); border-radius: 2px; box-shadow: 6px 7px 0 var(--line); font: 400 1.5rem/1.3 "Patrick Hand", cursive; padding: 18px 20px 14px; }
+main textarea:not(.editor):focus, main input:not([type]):focus { box-shadow: 0 0 0 4px var(--fg), 6px 7px 0 4px var(--line); }
+main .exam textarea:not(.editor) { box-shadow: none; padding: 12px 130px 14px 22px; font: 400 1.9rem/42px "Patrick Hand", cursive; background: repeating-linear-gradient(#fff6c9 0 40px, #d9c877 40px 42px); }
+
+/* The teacher's tools stand on a shelf */
+.tools { width: fit-content; max-width: 100%; gap: 0; margin-top: 26px; padding: 0 10px; border-bottom: 13px solid #b5532c; box-shadow: 0 6px 0 #8d3d1f; flex-wrap: nowrap; }
+.tools a { flex: 1 1 0; min-width: 88px; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 0 5px 8px; text-align: center; line-height: 1.1; font-size: 1rem; order: 1; } .tools .prop { width: 50px; order: 1; } .tools .prop * { stroke-width: 9; } .tools span { padding: 2px 3px; order: 2; }
+.tools [aria-current] span { box-shadow: none; background: var(--ink); color: #fff; } .tools .to-desk { text-decoration: underline 2px; text-underline-offset: 4px; } .to-desk::before { font-size: 2rem; line-height: 1; }
+
+/* ---- the blackboard at the end of every page ---- */
+.floor { border: 0; padding: 0; background-color: #0f3b34; box-shadow: inset 0 0 0 16px var(--wood), inset 0 0 0 21px var(--ink); } .floor .page { padding: calc(8vh + 16px) calc(max(3.4vw, 18px) + 20px) 56px; }
+.floor h2 { font: 400 clamp(2.1rem, 4.2vw, 3.8rem)/1 "Patrick Hand", cursive; letter-spacing: 0; }
+.floor .peek { bottom: -76px; } .floor::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: linear-gradient(var(--ink) 0 5px, #e09a5e 5px 12px, var(--wood) 12px); }
+.sticks { position: absolute; z-index: 1; left: max(5vw, 34px); bottom: 24px; width: 190px; height: 18px; background: linear-gradient(#fff, #fff) 0 100% / 62px 12px no-repeat, linear-gradient(#ffe45c, #ffe45c) 74px 100% / 40px 12px no-repeat, linear-gradient(#ff8fb3, #ff8fb3) 126px 100% / 52px 12px no-repeat; }
+
+/* Pen doodles on the empty side of a page */
+.intro:has(.doodle) { position: relative; min-height: 270px; } .doodle { position: absolute; right: max(3.4vw, 18px); bottom: 14px; width: min(31vw, 420px); fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; pointer-events: none; }
+.doodle path { stroke-dasharray: 1; animation: ink 1s calc(.3s + var(--i) * .22s) ease-in-out backwards; }
+
+/* Stepping through a program: Pip slides along a ruler */
+.walk-controls input[type="range"] { appearance: none; -webkit-appearance: none; height: 46px; min-width: 160px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 10px) 0 12px / 100% 8px no-repeat, repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 50px) 0 12px / 100% 15px no-repeat, linear-gradient(#ffd45c, #ffd45c) 0 12px / 100% 28px no-repeat; cursor: grab; }
+.walk-controls input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 44px; border: 4px solid var(--ink); border-radius: 0; background: linear-gradient(var(--pink) 0 58%, #fff 58% 63%, #4b43ff 63%); rotate: 7deg; }
+.walk-controls input::-moz-range-thumb { width: 20px; height: 36px; border: 4px solid var(--ink); border-radius: 0; background: linear-gradient(var(--pink) 0 58%, #fff 58% 63%, #4b43ff 63%); }
+
+/* The class sits at real desks. The board is a layer of its own, so it is not redrawn while they move. */
+.class-sort .stay { background-color: #120c3a; will-change: transform; }
+.kid::after { content: ""; position: absolute; left: 3%; right: 3%; bottom: -2%; height: 25%; background: linear-gradient(#e09a5e 0 32%, var(--ink) 32% 38%, var(--wood) 38%); border: 3px solid var(--ink); }
+
+@media (hover: hover) and (pointer: fine) {
+  html { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' stroke='%23120c3a' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M2 2l4 11 14 16 8-7L14 6z' fill='%23ffc928'/%3E%3Cpath d='M2 2l4 11 8-7z' fill='%23ffe0b8'/%3E%3Cpath d='M20 29l8-7-4-5-8 7z' fill='%23ff8fb3'/%3E%3C/svg%3E") 2 2, auto; }
+}
+
+@media (max-width: 1240px) { .top > div:first-child { gap: 0 16px; padding-right: calc(max(3.4vw, 18px) + 78px); } .top nav a { font-size: clamp(1.1rem, 1.75vw, 1.4rem); } .top nav span { padding-inline: 12px; } .top .t-pencil span { padding: 0 38px 3px 38px; } .top .t-torch span { padding-right: 46px; } .top .t-book span { padding-left: 37px; } .horn { width: 58px; margin-right: 0; } .horn svg { width: 50px; } .brand { font-size: 1.75rem; } }
+@media (max-width: 1040px) { .top nav span i { display: none; } .top nav u::first-letter { text-transform: uppercase; } .toy-pip svg { height: min(56vh, 34vw); } .top nav { gap: 6px; } .brand i { padding-inline: 3px; } }
+@media (max-width: 860px) {
+  :root { --bar: 130px; }
+  .top > div:first-child { flex-wrap: wrap; align-content: flex-start; gap: 0; padding: 0 12px; }
+  .brand { font-size: 2.05rem; margin: 10px 0 8px 4px; } .horn { margin-right: 66px; width: 62px; margin-top: 4px; }
+  .top nav { order: 3; width: 100%; height: 48px; align-self: auto; justify-content: flex-start; gap: clamp(4px, 2.4vw, 26px); }
+  .top nav a { --h: 45px; font-size: clamp(.86rem, 3.9vw, 1.6rem); } .top nav span { justify-content: center; } .top nav [aria-current] span { translate: 0 -7px; } .top nav a:hover:not([aria-current]) span { translate: none; }
+  .top .t-pencil span { padding: 0 23px 3px 20px; background: linear-gradient(90deg, #ff8fb3 0 8px, var(--ink) 8px 10px, #d3d6e4 10px 15px, var(--ink) 15px 17px, transparent 17px), linear-gradient(#ffe88a 0 26%, #ffc928 26% 74%, #e59f12 74%); clip-path: polygon(0 12%, 2% 4%, calc(100% - 20px) 4%, 100% 50%, calc(100% - 20px) 96%, 2% 96%, 0 88%); } .top .t-pencil span::after { width: 20px; background: linear-gradient(90deg, #ffe0b8 0 12px, var(--ink) 12px); }
+  .top .t-torch span { padding: 0 26px 3px 8px; clip-path: polygon(0 14%, calc(100% - 24px) 14%, calc(100% - 15px) 0, 100% 0, 100% 100%, calc(100% - 15px) 100%, calc(100% - 24px) 86%, 0 86%); } .top .t-torch span::after { width: 15px; background: linear-gradient(90deg, var(--ink) 0 3px, #ffa02e 3px 10px, #fff6c9 10px); }
+  .top .t-ruler span { padding: 11px 7px 0; } .top .t-book span { padding: 0 7px 2px 20px; background: linear-gradient(90deg, #d63d72 0 14px, var(--ink) 14px 16px, transparent 16px), repeating-linear-gradient(#fff 0 11px, #a9c4ff 11px 13px); } .top .t-book span::after { left: 1px; }
+  .cord, .cord:hover, .cord:active { width: 54px; right: 14px; } .cord .string { height: calc(8px + var(--pull, 0px)); margin-bottom: -5px; }
+  .cords { grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 20px; } .cords section { padding: 34px 8% 48px; } .cords section:nth-child(n) { margin-block: 0; } .compass { width: 74px; } .sheet-of .big { max-width: 6.5em; }
+  .tools { flex-wrap: wrap; width: 100%; padding: 0; } .tools a { min-width: 33%; flex: 1 1 33%; padding-top: 10px; } .doodle { display: none; } .intro:has(.doodle) { min-height: 0; }
+  .floor { box-shadow: inset 0 0 0 10px var(--wood), inset 0 0 0 14px var(--ink); } .floor .page { padding: 54px 30px 56px; } .floor .peek { bottom: -46px; right: 26px; } .sticks { left: 30px; }
+}
+@media (max-width: 520px) { .top nav { gap: 4px; } .top .t-pencil span { padding-right: 20px; } .top .t-torch span { padding: 0 23px 3px 6px; } .top .t-ruler span { padding-inline: 5px; } .top .t-book span { padding: 0 5px 2px 19px; } }
+@media (max-width: 380px) { .cord, .cord:hover, .cord:active { width: 47px; } }
+@media (max-width: 350px) { .top nav a { font-size: .78rem; } .top nav { gap: 2px; } .brand { font-size: 1.8rem; } .cord, .cord:hover, .cord:active { width: 44px; } }
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --bar: 74px; } .top > div:first-child { flex-wrap: nowrap; align-content: center; padding: 0 76px 0 14px; gap: 0 10px; } .brand { font-size: 1.5rem; margin: 0; } .horn { margin: 0 0 0 auto; width: 46px; } .horn svg { width: 40px; }
+  .top nav { order: 0; width: auto; height: auto; align-self: stretch; gap: 6px; } .top nav a { --h: 40px; font-size: 1.05rem; } .cord, .cord:hover, .cord:active { width: 48px; right: 12px; } .zip { height: 14px; } .grade b { padding: 10px 18px 12px; font-size: 2.6rem; } .intro .swash { height: 12px; } .top > div:first-child { height: 60px; }
+}
+@media (max-height: 500px) and (max-width: 700px) and (orientation: landscape) { .brand i:nth-child(n + 6) { display: none; } .top nav a { font-size: .95rem; } .top nav { gap: 3px; } }
+@media (prefers-reduced-motion: reduce) { .swash path, .grade path, .doodle path, .cord:hover svg { animation: none !important; } .cord .string, .hem { transition: none !important; } }
+@media print { .swash, .doodle { display: none; } body { background: #fff !important; } }

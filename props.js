@@ -9,3 +9,12 @@ export const PROPS = {
   quiz: wrap(`<path d="M62 100L66 18L196 12L200 100Z" fill="#fff"/><g class="feed"><path d="M66 172L70 236L194 236L196 172Z" fill="#fff"/><path d="M90 196h60M90 216h40" stroke="#a9a5c9"/></g><path d="M16 180L22 92L238 86L246 180Z" fill="#ff6f59"/><path d="M50 172h160" stroke-width="12"/><circle cx="208" cy="112" r="8" fill="#dcff3c"/><path d="M92 42h70M92 64h50" stroke="#a9a5c9"/>`),
   make: wrap(`<g class="pop"><path d="M130 160q-30-12 0-24t0-24" /><g transform="translate(130 66)"><path d="M-44 -46L38 -54L44 46H-46Z" fill="#ff8fb3"/><path d="M-46 24H44V50H-46Z" fill="#fff"/><circle cx="-17" cy="-10" r="5" fill="${N}"/><circle cx="17" cy="-12" r="5" fill="${N}"/><path d="M-14 8q14 12 28 0"/></g></g><path d="M40 236L34 150L224 144L220 236Z" fill="#5ff0b0"/><path d="M34 150L4 122M224 144L252 112" stroke-width="12"/><circle cx="130" cy="194" r="18" fill="#ffe45c"/>`),
 };
+
+// Pen doodles for the empty side of a page. Each line is drawn as you arrive.
+const doodle = (lines) => `<svg class="doodle" viewBox="0 0 420 250" aria-hidden="true">${lines.map((d, i) => `<path pathLength="1" style="--i:${i}" d="${d}"/>`).join("")}</svg>`;
+export const DOODLES = {
+  // An apple on a pile of books, an alarm clock, and a paper aeroplane on its way out
+  exam: doodle(["M40 236H398", "M96 234L92 200L290 192L294 232M104 214L280 207", "M112 198L108 166L270 160L274 192M124 182L258 176", "M190 158C150 160 138 122 156 102C168 90 182 98 190 100C200 94 218 90 228 106C242 128 226 160 190 158", "M190 100Q188 82 198 70M198 82Q214 62 232 72Q222 90 198 86", "M352 232a36 36 0 1 0-.1 0M352 176v20l14 10M326 170l-14-14M378 170l14-14M330 230l-8 8M374 230l8 8", "M20 92L104 40L76 104L60 82ZM104 40L60 82L56 106L68 92", "M50 116Q20 140 40 160T30 200"]),
+  // Pip's lightbulb, a snake reading, and a star for good work
+  notes: doodle(["M96 150C92 124 64 118 64 82C64 48 90 30 118 30S172 48 172 82C172 118 146 124 142 150ZM98 164H140M104 178H134", "M102 146L96 98L110 110L120 94L130 110L142 98L136 146", "M118 14V2M52 40L42 32M184 40L194 32M46 84H32M190 84H204", "M224 236C260 236 252 200 288 200S318 236 352 232S392 196 372 170S318 162 318 134S346 104 372 116", "M372 116Q398 114 402 132Q396 148 372 142Q356 134 372 116M388 126v3M402 136l12 4M402 136l10-5", "M262 34L274 64L306 66L281 86L290 118L262 100L234 118L243 86L218 66L250 64Z", "M22 236H224"]),
+};

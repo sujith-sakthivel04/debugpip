@@ -6,6 +6,7 @@ import { place, street, streetHtml } from "./street.js";
 import { toy, toyHtml } from "./toy.js";
 import { COLORS, copy, makeDesk, unpack } from "./desk.js";
 import { hang } from "./hang.js";
+import { DOODLES } from "./props.js";
 import { makeRooms, rail, toolTop } from "./rooms.js";
 import { tour } from "./tour.js";
 
@@ -39,7 +40,8 @@ function draw(html) {
   app.innerHTML = html;
   app.querySelectorAll("textarea.editor").forEach(editor);
 }
-const band = (title, lead, extra = "") => `<div class="page intro"><h1>${title}</h1><p class="lead">${lead}</p>${extra}</div>`;
+const SWASH = '<svg class="swash" viewBox="0 0 520 22" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 14Q130 2 262 9T512 6Q380 12 300 18"/></svg>';
+const band = (title, lead, extra = "") => `<div class="page intro"><h1>${title}</h1>${SWASH}<p class="lead">${lead}</p>${extra}</div>`;
 // The page's colour says where you are: blue to investigate, night inside Pip's head, lime once it's solved.
 const world = (name) => { document.documentElement.dataset.world = name; };
 
@@ -204,7 +206,7 @@ const lasting = () => {
 function check(when) {
   const items = data.check[when];
   world("pink");
-  draw(`${band({ pre: "Before you start", post: "After the cases", later: "Did it last?" }[when], "Write exactly what each program prints. Don't run them anywhere; a wrong answer is useful here.")}
+  draw(`${band({ pre: "Before you start", post: "After the cases", later: "Did it last?" }[when], "Write exactly what each program prints. Don't run them anywhere; a wrong answer is useful here.", DOODLES.exam)}
     <form class="page exam"><div class="questions">${items.map((q, i) => `<div><pre class="code">${esc(q)}</pre><label for="q${i}">This prints</label><textarea id="q${i}" rows="3" spellcheck="false" autocapitalize="off"></textarea><label class="sure"><input type="checkbox" id="s${i}"><span>I'm sure</span></label></div>`).join("")}</div>
     <div class="watching" aria-hidden="true">${body("open")}<p class="says">Ten questions. I got all of these right.</p></div>
     <p class="no" role="alert"></p><button class="primary">Finish check</button></form>`);
@@ -506,13 +508,13 @@ function finder() {
 function notebook(first = 0) {
   const { pre, post, later, solved } = saved, total = data.cases.length, count = Object.keys(solved).length;
   const unsure = [pre, post, later].map((r) => (r ? r.filter((x) => x.sure && !x.correct).length : null)), rated = [pre, post, later].some((r) => r?.some((x) => x.sure));
-  const title = pre && post ? `${right(pre)} of ${pre.length} before, ${right(post)} of ${post.length} after${later ? `, ${right(later)} of ${later.length} later` : ""}` : "Your notebook";
+  const title = pre && post ? `<span class="graded">${[["before", pre], ["after", post], ["later", later]].filter(([, r]) => r).map(([when, r]) => `<span class="grade"><b role="img" aria-label="${right(r)} of ${r.length}">${right(r)}/${r.length}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" vector-effect="non-scaling-stroke" d="M62 6C24 0 2 24 5 54S34 98 62 93 99 62 94 36 66 4 34 10"/></svg></b> ${when}</span>`).join(" ")}</span>` : "Your notebook";
   // One case, told in a sentence or two.
   const said = (r, when) => (!r ? "" : ` ${when} you got it ${r.correct ? "right" : `wrong${r.matches ? ", exactly as Pip would" : ""}${r.sure ? ", and you were sure" : ""}`}.`);
   const line = (c, i) => `<li><a href="#case-${i}">${esc(c.title)}</a><span>${said(pre?.[i], "Before,")}${said(post?.[i], "After,")}${said(later?.[i], saved.laterDays ? `${plural(saved.laterDays, "day")} later,` : "Later,")}${solved[i] ? ` You closed it with ${plural(solved[i].programs, "program")} and predicted ${solved[i].transfer} of 2 new ones.` : " Not closed yet."}</span></li>`;
   const checks = !pre && !count ? '<a class="button primary" href="#check-pre">Take the short check</a>' : pre && !post ? '<a class="button primary" href="#check-post">Take the after check</a>' : "";
   world("pink");
-  draw(`${band(title, count ? `${count} of ${total} cases closed.` : "Solve a case to earn its sticker and write its rule here.")}
+  draw(`${band(title, count ? `${count} of ${total} cases closed.` : "Solve a case to earn its sticker and write its rule here.", DOODLES.notes)}
     <div class="page">${rooms.padHtml([
       ["Stickers", `<ol class="stickers">${data.cases.map((c, i) => `<li><a href="#case-${i}">${sticker(i, solved[i])}<span>${esc(c.title)}</span></a></li>`).join("")}</ol>`],
       ["Rules", count ? `<h2>Rules you taught Pip</h2><div class="rules">${data.cases.map((c, i) => {
