@@ -335,6 +335,7 @@ textarea.editor:focus { box-shadow: 0 0 0 4px var(--fg), 7px 8px 0 4px var(--lin
 .toy-words .row > * { pointer-events: auto; }
 /* When the pile is high, ideas slide behind the buttons, never over them. */
 .toy-words .row { position: relative; z-index: 1; }
+.toy-words .quiet { background: var(--bg); padding-inline: 8px; margin-inline: -8px; }
 .toy h1 { font-size: clamp(3rem, min(9.4vw, 17vh), 10.5rem); line-height: .86; max-width: 7.3em; text-wrap: wrap; letter-spacing: -.03em; }
 .toy h1 span { color: var(--lime); display: block; }
 .toy .lead { margin-block: 20px 16px; max-width: 27em; min-height: 2.7em; font-weight: 600; }

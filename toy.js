@@ -95,6 +95,13 @@ export function toy(root, { sound }) {
     });
   };
 
+  const offWords = (b, most) => {
+    if (b.goal || b.y + r <= words.top || b.y - r >= words.bottom || b.x - r >= words.right) return;
+    const below = words.bottom - (b.y - r), beside = words.right - (b.x - r), roomBeside = w - words.right > r * 2, roomBelow = h - words.bottom > r * 2;
+    if (roomBelow && (below < beside || !roomBeside)) { b.y += Math.min(below, most); b.vy = Math.max(b.vy, 60); }
+    else { b.x += Math.min(beside, most); b.vx = Math.max(b.vx, 160); }
+  };
+
   const step = (dt) => {
     for (const b of balls) {
       if (b === held) continue;
@@ -116,11 +123,7 @@ export function toy(root, { sound }) {
       if (b.y < r && b.vy < 0 && !b.goal) { b.y = r; b.vy *= -.5; }
       if (b.y > h - r) { b.y = h - r; b.vy = Math.abs(b.vy) < 70 ? 0 : -Math.abs(b.vy) * .56; b.vx *= 1 - 2.4 * dt; }
       // The instructions and buttons stay readable: ideas roll off them, down or to the right.
-      if (!b.goal && b.y + r > words.top && b.y - r < words.bottom && b.x - r < words.right) {
-        const below = words.bottom - (b.y - r), beside = words.right - (b.x - r), roomBeside = w - words.right > r * 2, roomBelow = h - words.bottom > r * 2;
-        if (roomBelow && (below < beside || !roomBeside)) { b.y += Math.min(below, 700 * dt); b.vy = Math.max(b.vy, 60); }
-        else { b.x += Math.min(beside, 700 * dt); b.vx = Math.max(b.vx, 160); }
-      }
+      offWords(b, 700 * dt);
       // Loose ideas bounce off Pip.
       if (!b.free && !b.goal) {
         const nx = Math.max(pipAt.left, Math.min(b.x, pipAt.right)), ny = Math.max(pipAt.top, b.y), dx = b.x - nx, dy = b.y - ny, d = Math.hypot(dx, dy);
@@ -143,6 +146,8 @@ export function toy(root, { sound }) {
       a.x -= nx * over * ma; a.y -= ny * over * ma; b.x += nx * over * (1 - ma); b.y += ny * over * (1 - ma);
       if (hit > 0) { const k = hit * .78; a.vx -= k * nx; a.vy -= k * ny; b.vx += k * nx; b.vy += k * ny; }
     }
+    // A crowd can push one back onto the words, so they get the last say.
+    for (const b of balls) if (b !== held && b.out) offWords(b, 2400 * dt);
     for (const b of balls) if (b.out) { b.x = Math.max(r, Math.min(w - r, b.x)); b.y = Math.min(h - r, b.y); }
     balls.forEach(place);
   };

@@ -71,6 +71,7 @@ So Pip is wrong consistently, and predictions, diagnoses and marking are all com
 | `desk.js` | The teacher tools |
 | `tour.js` | The case that plays itself |
 | `sw.js` | Offline use |
+| `index.html` | The page. Raise the `?v=` number on every file here when you change the site, so nobody gets a mix of old and new |
 | `toy.js` | The front page: ideas to throw and rub out |
 | `street.js` | The street of cases |
 | `hang.js` | The pencil-case header with its zip, and the map Pip pulls down |

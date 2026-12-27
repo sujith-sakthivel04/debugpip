@@ -603,7 +603,7 @@ route();
 try {
   const { loadPyodide } = await import(PYODIDE + "pyodide.mjs");
   const [runtime, ...sources] = await Promise.all([loadPyodide({ indexURL: PYODIDE }),
-    ...FILES.map((f) => fetch(`engine/${f}`).then((r) => { if (!r.ok) throw new Error(f); return r.text(); }))]);
+    ...FILES.map((f) => fetch(`engine/${f}${new URL(import.meta.url).search}`).then((r) => { if (!r.ok) throw new Error(f); return r.text(); }))]);
   runtime.FS.mkdir("engine");
   FILES.forEach((f, i) => runtime.FS.writeFile(`engine/${f}`, sources[i]));
   py = runtime.runPython("import sys; sys.path.insert(0, '.')\nfrom engine.game import call\ncall");
