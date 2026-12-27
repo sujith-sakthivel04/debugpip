@@ -1,6 +1,6 @@
 // Keeps DebugPip working without internet after the first visit.
 const PYODIDE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/";
-const CACHE = "debugpip-7", BIG = "pyodide-314.0.8";
+const CACHE = "debugpip-8", BIG = "pyodide-314.0.8";
 const OWN = ["./", "index.html", "style.css", "app.js", "art.js", "stage.js", "desk.js", "tour.js", "toy.js", "street.js", "front.js", "hang.js", "props.js", "rooms.js", "rooms.css", "school.css", "engine/__init__.py", "engine/interpreter.py", "engine/cases.py", "engine/game.py",
   "fonts/bagel-fat-one.woff2", "fonts/schibsted-grotesk.woff2", "fonts/patrick-hand.woff2", "fonts/jetbrains-mono.woff2"];
 const PYTHON = ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"];

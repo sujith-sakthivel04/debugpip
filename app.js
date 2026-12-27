@@ -68,10 +68,14 @@ function editor(box) {
 }
 
 function wireSnippets(root, box) {
+  let clicked = false;
+  box.addEventListener("focus", () => { clicked = true; });
   root.querySelectorAll("[data-snippet]").forEach((b) => {
     b.onclick = () => {
-      const at = box.selectionEnd, before = box.value.slice(0, at);
-      box.setRangeText((before && !before.endsWith("\n") ? "\n" : "") + SNIPPETS[b.dataset.snippet][1], at, at, "end");
+      if (!clicked) box.setSelectionRange(box.value.length, box.value.length); // Nobody has chosen a place yet, so add it at the end.
+      clicked = true;
+      const at = box.selectionEnd, before = box.value.slice(0, at), after = box.value.slice(at);
+      box.setRangeText((before && !before.endsWith("\n") ? "\n" : "") + SNIPPETS[b.dataset.snippet][1] + (after && !after.startsWith("\n") ? "\n" : ""), at, at, "end");
       box.focus();
     };
   });
@@ -598,7 +602,7 @@ function features() {
 }
 
 desk = makeDesk({ ask, esc, $, app, draw, band, world, data, editor, plural, sound });
-rooms = makeRooms({ ask, esc, $, app, draw, band, world, data, editor, plural, sound, colorOf, belief, walker, saved: () => saved, classroom: desk.classroom });
+rooms = makeRooms({ ask, esc, $, app, draw, band, world, data, plural, sound, colorOf, belief, walker, saved: () => saved, classroom: desk.classroom });
 line = hang(document.querySelector(".top"), { features, sound });
 watchPointer();
 window.addEventListener("hashchange", () => wipe(() => { route(); app.focus({ preventScroll: true }); }));

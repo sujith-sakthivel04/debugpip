@@ -25,7 +25,7 @@ export const rail = (now) => `<nav class="tools" aria-label="Teacher tools"><a c
 // A tool's page opens with the tool itself, large, beside the title.
 export const toolTop = (now, top) => `<div class="case-top tool-top">${top}<div class="page set" aria-hidden="true">${PROPS[now]}</div></div>`;
 
-export function makeRooms({ ask, esc, $, app, draw, band, world, data, plural, sound, saved, colorOf, belief, walker, classroom, editor }) {
+export function makeRooms({ ask, esc, $, app, draw, band, world, data, plural, sound, saved, colorOf, belief, walker, classroom }) {
   const caught = () => {
     const found = new Map(), add = (id) => found.set(id, (found.get(id) || 0) + 1);
     Object.keys(saved().solved).forEach((i) => add(ask("belief_of", Number(i))));
@@ -152,7 +152,6 @@ export function makeRooms({ ask, esc, $, app, draw, band, world, data, plural, s
       <div id="both" aria-live="polite"></div></div></section>`);
     const head = $(".open-head"), inside = $(".inside"), balls = [...app.querySelectorAll("[data-put]")];
     let own = false;
-    editor($("#lc"));
     const run = () => {
       const code = $("#lc").value, r = ask("walk", code, now);
       $("[role=alert]").textContent = r.ok ? "" : r.message;
