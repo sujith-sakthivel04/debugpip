@@ -1,6 +1,6 @@
 """Explanations a learner might type, kept apart from the ones in test_engine.py.
 
-Written with AI help, not collected from learners. Some shaped the word patterns, so the
+Made-up samples, not collected from learners. Some shaped the word patterns, so the
 rates here are a regression check and not an estimate for real students.
 """
 

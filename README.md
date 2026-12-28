@@ -2,6 +2,8 @@
 
 **Pip is wrong about Python. Find out why.**
 
+[Play it](https://sujith-sakthivel04.github.io/debugpip/) | [Watch the demo video](https://youtu.be/khHIQO90k18)
+
 Pip is a simulated student with one mistaken belief, such as "`b = a` makes a copy of the list". You write small programs to expose the belief, prove which one it is, and teach Pip the real rule. There is no answer to copy: you have to understand the mistake.
 
 ## How a case works
@@ -96,7 +98,7 @@ If you change `engine/cases.py`, run `python tests/make_front.py` too. A test fa
 - All 45 pairs of beliefs run together, for Double trouble.
 - The before, after and later checks each catch all ten beliefs, and no later question appears earlier in the app.
 - The line-by-line walk ends with the same output as an ordinary run.
-- 117 sample explanations check the teaching step: 1 of 81 correct ones is turned away and 1 of 36 wrong ones gets through. They were written with AI help and some shaped the patterns, so real learners will see more misses.
+- 117 sample explanations check the teaching step: 1 of 81 correct ones is turned away and 1 of 36 wrong ones gets through. They are made-up samples, not collected from learners, and some shaped the patterns, so real learners will see more misses.
 
 ## How often do ordinary questions notice?
 
@@ -122,4 +124,4 @@ These aren't classroom questions, so this shows how easily a question misses a b
 - Hasan, Bagayoko and Kelley (1999), [*Misconceptions and the Certainty of Response Index (CRI)*](https://iopscience.iop.org/article/10.1088/0031-9120/34/5/304): a wrong answer given with confidence points to a misconception.
 - Qian and Lehman (2017), [*Students' Misconceptions and Other Difficulties in Introductory Programming*](https://doi.org/10.1145/3077618).
 
-Uses [Pyodide](https://pyodide.org) (MPL 2.0) and the fonts Bagel Fat One, Schibsted Grotesk, JetBrains Mono and Patrick Hand (SIL Open Font License). Developed with help from Claude, an AI assistant. Code is under the MIT License.
+Uses [Pyodide](https://pyodide.org) (MPL 2.0) and the fonts Bagel Fat One, Schibsted Grotesk, JetBrains Mono and Patrick Hand (SIL Open Font License). Code is under the MIT License.
